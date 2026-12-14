@@ -1,0 +1,115 @@
+{
+  "split": "val",
+  "seed": 42,
+  "prefix_count": 200,
+  "manifest_sha256": "6de5aca2f2b5c4aa286ef9b3eb7ea9b444702e1379b19532b05a07fccb3b1905",
+  "compared": [
+    {
+      "weights": [
+        0.45,
+        0.1,
+        0.1,
+        0.35
+      ],
+      "delta_grits_con": 0.0,
+      "delta_acc_con": 0.0
+    },
+    {
+      "weights": [
+        0.55,
+        0.1,
+        0.1,
+        0.25
+      ],
+      "delta_grits_con": -4.52068866405092e-05,
+      "delta_acc_con": 0.0
+    },
+    {
+      "weights": [
+        0.35,
+        0.1,
+        0.1,
+        0.45
+      ],
+      "delta_grits_con": -2.8262705220971075e-05,
+      "delta_acc_con": 0.0
+    }
+  ],
+  "selected": [
+    0.45,
+    0.1,
+    0.1,
+    0.35
+  ],
+  "different_predictions": [
+    {
+      "id": "PMC6162920_table_2",
+      "scores": [
+        {
+          "acc_con": 0.0,
+          "grits_top": 0.9199999999999999,
+          "grits_con": 0.9057469654528474,
+          "grits_loc": 0.43531005873393036
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 0.9199999999999999,
+          "grits_con": 0.9057469654528474,
+          "grits_loc": 0.43531005873393036
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 0.9199999999999999,
+          "grits_con": 0.9057469654528474,
+          "grits_loc": 0.43531005873393036
+        }
+      ]
+    },
+    {
+      "id": "PMC4730605_table_0",
+      "scores": [
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9385623051592551,
+          "grits_loc": 0.8849538836360499
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9385623051592551,
+          "grits_loc": 0.8849538836360499
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9329097641150609,
+          "grits_loc": 0.8849538836360499
+        }
+      ]
+    },
+    {
+      "id": "PMC2881893_table_2",
+      "scores": [
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8924062912457561,
+          "grits_loc": 0.7641920818470206
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8833649139176543,
+          "grits_loc": 0.7641920818470206
+        },
+        {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8924062912457561,
+          "grits_loc": 0.7641920818470206
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "split": "test",
+  "prefix": 0,
+  "all": {
+    "tables": 1000,
+    "articles": 987,
+    "groups": {
+      "A": {
+        "acc_con": 0.073,
+        "grits_top": 0.9807130181855055,
+        "grits_con": 0.9372982173957611,
+        "grits_loc": 0.5064539257410591,
+        "gained": 0,
+        "lost": 0,
+        "exact_tables": 73,
+        "overlaps_tables": 27,
+        "failures": 0
+      },
+      "B": {
+        "acc_con": 0.073,
+        "grits_top": 0.9807130181855055,
+        "grits_con": 0.9372982173957611,
+        "grits_loc": 0.7293185683597214,
+        "gained": 0,
+        "lost": 0,
+        "exact_tables": 73,
+        "overlaps_tables": 27,
+        "failures": 0
+      },
+      "C": {
+        "acc_con": 0.102,
+        "grits_top": 0.9807130181855055,
+        "grits_con": 0.940229278480353,
+        "grits_loc": 0.5064539257410591,
+        "gained": 29,
+        "lost": 0,
+        "exact_tables": 102,
+        "overlaps_tables": 27,
+        "failures": 0
+      },
+      "D": {
+        "acc_con": 0.073,
+        "grits_top": 0.9807130181855055,
+        "grits_con": 0.9394286416809531,
+        "grits_loc": 0.5064539257410591,
+        "gained": 0,
+        "lost": 0,
+        "exact_tables": 73,
+        "overlaps_tables": 27,
+        "failures": 0
+      },
+      "E": {
+        "acc_con": 0.073,
+        "grits_top": 0.9809491606203362,
+        "grits_con": 0.9379495515137797,
+        "grits_loc": 0.5066244711408548,
+        "gained": 0,
+        "lost": 0,
+        "exact_tables": 73,
+        "overlaps_tables": 0,
+        "failures": 0
+      },
+      "F": {
+        "acc_con": 0.103,
+        "grits_top": 0.9809491606203362,
+        "grits_con": 0.943012229587524,
+        "grits_loc": 0.7303427486826977,
+        "gained": 30,
+        "lost": 0,
+        "exact_tables": 103,
+        "overlaps_tables": 0,
+        "failures": 0
+      }
+    },
+    "paired_ci95": {
+      "acc_con": [
+        0.02002002002002002,
+        0.04130053515763419
+      ],
+      "grits_top": [
+        -1.3999936117054215e-05,
+        0.0005231298849303134
+      ],
+      "grits_con": [
+        0.004597458064471724,
+        0.006826011571982772
+      ],
+      "grits_loc": [
+        0.21613401509782107,
+        0.23132127376014766
+      ]
+    }
+  },
+  "interval": "F minus A, paired article bootstrap, 2000 replicates, seed 42"
+}

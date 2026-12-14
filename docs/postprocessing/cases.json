@@ -1,0 +1,1106 @@
+{
+  "indexing": "number is 1-based, rows, columns and tokens are 0-based",
+  "cases": [
+    {
+      "split": "val",
+      "number": 227,
+      "id": "PMC3415701_table_4",
+      "reference": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            1
+          ],
+          "cell_text": "IRR finish-SBJ August-TD",
+          "bbox": [
+            61.48966979980469,
+            52.66462326049805,
+            189.31350708007812,
+            65.48585510253906
+          ]
+        },
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            2
+          ],
+          "cell_text": "September",
+          "bbox": [
+            198.7594451904297,
+            52.66462326049805,
+            258.7740173339844,
+            65.48585510253906
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "IRR finish-SBJ August-TD September",
+          "bbox": [
+            56.592010498046875,
+            51.71912384033203,
+            195.38070678710938,
+            64.94646453857422
+          ],
+          "token_indices": [
+            3
+          ]
+        },
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "",
+          "bbox": [
+            194.7958526611328,
+            51.71912384033203,
+            258.1848449707031,
+            64.94646453857422
+          ],
+          "token_indices": []
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "IRR finish-SBJ August-TD",
+          "bbox": [
+            56.592010498046875,
+            51.71912384033203,
+            190,
+            64.94646453857422
+          ],
+          "token_indices": [
+            3
+          ],
+          "token_fragments": [
+            {
+              "source_index": 3,
+              "text": "IRR finish-SBJ August-TD",
+              "bbox": [
+                60.5,
+                51.5,
+                190,
+                68.5
+              ]
+            }
+          ]
+        },
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "September",
+          "bbox": [
+            198.5,
+            51.71912384033203,
+            258.1848449707031,
+            64.94646453857422
+          ],
+          "token_indices": [
+            3
+          ],
+          "token_fragments": [
+            {
+              "source_index": 3,
+              "text": "September",
+              "bbox": [
+                200,
+                51.5,
+                254.0,
+                68.5
+              ]
+            }
+          ]
+        }
+      ],
+      "ocr": {
+        "3": {
+          "text": "IRR finish-SBJ August-TD September",
+          "bbox": [
+            60.5,
+            51.5,
+            254.0,
+            68.5
+          ],
+          "confidence": 0.99046,
+          "block_num": 0,
+          "line_num": 3,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.44459770114942526,
+          "grits_loc": 0.7429139238770267
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.64,
+          "grits_loc": 0.7698263324867388
+        }
+      }
+    },
+    {
+      "split": "val",
+      "number": 390,
+      "id": "PMC4811571_table_1",
+      "reference": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            3
+          ],
+          "cell_text": "2.71 ± 0.48 a",
+          "bbox": [
+            271.3861389160156,
+            55.987815856933594,
+            344.2445983886719,
+            68.941162109375
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            3
+          ],
+          "text": "2.71 ± 0.48 ",
+          "bbox": [
+            257.1384582519531,
+            53.094825744628906,
+            357.4950256347656,
+            70.00761413574219
+          ],
+          "token_indices": [
+            12
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            1
+          ],
+          "column_nums": [
+            3
+          ],
+          "text": "2.71 ± 0.48",
+          "bbox": [
+            267.0,
+            53.094825744628906,
+            349.5,
+            70.00761413574219
+          ],
+          "token_indices": [
+            12
+          ]
+        }
+      ],
+      "ocr": {
+        "12": {
+          "text": "2.71 ± 0.48 ",
+          "bbox": [
+            268.0,
+            53.0,
+            332.5,
+            71.5
+          ],
+          "confidence": 0.95137,
+          "block_num": 0,
+          "line_num": 12,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.942832665370779,
+          "grits_loc": 0.5855111285349067
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9407965181846316,
+          "grits_loc": 0.7179840151839674
+        }
+      }
+    },
+    {
+      "split": "regression",
+      "number": 69,
+      "id": "PMC3463584_table_1",
+      "reference": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            3
+          ],
+          "cell_text": "Amount of Heterogeneity",
+          "bbox": [
+            246.242919921875,
+            36.8455810546875,
+            307.21002197265625,
+            56.3190803527832
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            3
+          ],
+          "text": "Amount of\nHeterogeneity",
+          "bbox": [
+            237.55715942382812,
+            36.961692810058594,
+            307.2377624511719,
+            61.29338073730469
+          ],
+          "token_indices": [
+            1,
+            4
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            3
+          ],
+          "text": "Amount of Heterogeneity",
+          "bbox": [
+            245.0,
+            36.961692810058594,
+            307.2377624511719,
+            58.5
+          ],
+          "token_indices": [
+            1,
+            4
+          ]
+        }
+      ],
+      "ocr": {
+        "1": {
+          "text": "Amount of",
+          "bbox": [
+            246.0,
+            36.0,
+            295.0,
+            47.0
+          ],
+          "confidence": 0.99978,
+          "block_num": 0,
+          "line_num": 1,
+          "span_num": 0
+        },
+        "4": {
+          "text": "Heterogeneity",
+          "bbox": [
+            245.5,
+            47.0,
+            309.5,
+            58.5
+          ],
+          "confidence": 0.99995,
+          "block_num": 0,
+          "line_num": 4,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9978260869565216,
+          "grits_loc": 0.5238930098089486
+        },
+        "F": {
+          "acc_con": 1.0,
+          "grits_top": 1.0,
+          "grits_con": 1.0,
+          "grits_loc": 0.740669925752256
+        }
+      }
+    },
+    {
+      "split": "regression",
+      "number": 180,
+      "id": "PMC1087851_table_2",
+      "reference": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "cell_text": "Physical activity status",
+          "bbox": [
+            170.46343994140625,
+            37.247501373291016,
+            625.909912109375,
+            49.068939208984375
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "Physical activity status",
+          "bbox": [
+            148.7242431640625,
+            37.31039810180664,
+            626.5250854492188,
+            49.552974700927734
+          ],
+          "token_indices": [
+            1
+          ]
+        },
+        {
+          "row_nums": [
+            0,
+            1
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "P",
+          "bbox": [
+            561.7132568359375,
+            37.31039810180664,
+            626.5250854492188,
+            70.04566192626953
+          ],
+          "token_indices": [
+            7
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "text": "Physical activity status",
+          "bbox": [
+            168.5,
+            37.5,
+            532.0,
+            49.552974700927734
+          ],
+          "token_indices": [
+            1
+          ]
+        },
+        {
+          "row_nums": [
+            0,
+            1
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "P",
+          "bbox": [
+            592.0,
+            37.5,
+            626.5250854492188,
+            65.5
+          ],
+          "token_indices": [
+            7
+          ]
+        }
+      ],
+      "ocr": {
+        "1": {
+          "text": "Physical activity status",
+          "bbox": [
+            356.0,
+            37.5,
+            445.5,
+            51.5
+          ],
+          "confidence": 0.99889,
+          "block_num": 0,
+          "line_num": 1,
+          "span_num": 0
+        },
+        "7": {
+          "text": "P",
+          "bbox": [
+            606.0,
+            50.5,
+            616.0,
+            63.5
+          ],
+          "confidence": 0.63709,
+          "block_num": 0,
+          "line_num": 7,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 0.9787878787878787,
+          "grits_con": 0.9562193860491072,
+          "grits_loc": 0.4534916337113708
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 0.9666666666666667,
+          "grits_con": 0.9562193860491072,
+          "grits_loc": 0.8052868491681985
+        }
+      }
+    },
+    {
+      "split": "regression",
+      "number": 369,
+      "id": "PMC5749334_table_4",
+      "reference": [
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            5
+          ],
+          "cell_text": "2013; 2 isolates",
+          "bbox": [
+            577.5267333984375,
+            97.36312103271484,
+            640.7598266601562,
+            109.01512145996094
+          ]
+        },
+        {
+          "row_nums": [
+            4
+          ],
+          "column_nums": [
+            5
+          ],
+          "cell_text": "2010/11;1 isolate",
+          "bbox": [
+            577.5267333984375,
+            112.21611785888672,
+            640.7598266601562,
+            123.86811828613281
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "most of isolates",
+          "bbox": [
+            565.8269653320312,
+            87.28670501708984,
+            641.23828125,
+            101.82632446289062
+          ],
+          "token_indices": [
+            14
+          ]
+        },
+        {
+          "row_nums": [
+            4
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "2013; 2 isolates",
+          "bbox": [
+            565.8269653320312,
+            102.45372009277344,
+            641.23828125,
+            117.34430694580078
+          ],
+          "token_indices": [
+            17
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "most of isolates",
+          "bbox": [
+            579.0,
+            87.28670501708984,
+            641.0,
+            96.0
+          ],
+          "token_indices": [
+            14
+          ]
+        },
+        {
+          "row_nums": [
+            4
+          ],
+          "column_nums": [
+            5
+          ],
+          "text": "2013; 2 isolates",
+          "bbox": [
+            579.0,
+            102.45372009277344,
+            641.0,
+            110.5
+          ],
+          "token_indices": [
+            17
+          ]
+        }
+      ],
+      "ocr": {
+        "14": {
+          "text": "most of isolates",
+          "bbox": [
+            579.5,
+            83.0,
+            641.0,
+            96.0
+          ],
+          "confidence": 0.99941,
+          "block_num": 0,
+          "line_num": 14,
+          "span_num": 0
+        },
+        "17": {
+          "text": "2013; 2 isolates",
+          "bbox": [
+            579.0,
+            97.5,
+            641.0,
+            110.5
+          ],
+          "confidence": 0.98648,
+          "block_num": 0,
+          "line_num": 17,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8352191771945695,
+          "grits_loc": 0.41556967582669735
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8362055789419097,
+          "grits_loc": 0.5493767708719748
+        }
+      }
+    },
+    {
+      "split": "regression",
+      "number": 403,
+      "id": "PMC3366879_table_1",
+      "reference": [
+        {
+          "row_nums": [
+            2
+          ],
+          "column_nums": [
+            2
+          ],
+          "cell_text": "2.2",
+          "bbox": [
+            148.35464477539062,
+            68.43113708496094,
+            160.27682495117188,
+            81.14738464355469
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            2
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "22",
+          "bbox": [
+            136.4460906982422,
+            66.69645690917969,
+            171.90606689453125,
+            82.32464599609375
+          ],
+          "token_indices": [
+            12
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            2
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "22",
+          "bbox": [
+            147.0,
+            69.5,
+            163.5,
+            82.32464599609375
+          ],
+          "token_indices": [
+            12
+          ]
+        }
+      ],
+      "ocr": {
+        "12": {
+          "text": "22",
+          "bbox": [
+            147.5,
+            70.5,
+            162.5,
+            82.0
+          ],
+          "confidence": 0.99998,
+          "block_num": 0,
+          "line_num": 12,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9812500000000001,
+          "grits_loc": 0.4984187857415306
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.9812500000000001,
+          "grits_loc": 0.7396119531569116
+        }
+      }
+    },
+    {
+      "split": "regression",
+      "number": 584,
+      "id": "PMC3428666_table_2",
+      "reference": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            0
+          ],
+          "cell_text": "Gene name",
+          "bbox": [
+            36.42853546142578,
+            36.7945442199707,
+            86.27035522460938,
+            48.23447036743164
+          ]
+        },
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1
+          ],
+          "cell_text": "UCP1",
+          "bbox": [
+            92.28562927246094,
+            36.7945442199707,
+            143.55673217773438,
+            48.23447036743164
+          ]
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            1
+          ],
+          "cell_text": "0.128 ± 0.044",
+          "bbox": [
+            92.28562927246094,
+            88.86296081542969,
+            143.55673217773438,
+            100.09121704101562
+          ]
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            2
+          ],
+          "cell_text": "0.016 ± 0.045",
+          "bbox": [
+            149.57098388671875,
+            88.86296081542969,
+            206.7707061767578,
+            100.09121704101562
+          ]
+        }
+      ],
+      "original": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            0
+          ],
+          "text": "Gene name UCP1",
+          "bbox": [
+            36.659488677978516,
+            36.89702606201172,
+            89.36267852783203,
+            50.771175384521484
+          ],
+          "token_indices": [
+            6
+          ]
+        },
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "",
+          "bbox": [
+            89.61161041259766,
+            36.89702606201172,
+            146.9424591064453,
+            50.771175384521484
+          ],
+          "token_indices": []
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "",
+          "bbox": [
+            89.61161041259766,
+            85.71321105957031,
+            146.9424591064453,
+            103.50115966796875
+          ],
+          "token_indices": []
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "0.128±0.044 0.016±0.045",
+          "bbox": [
+            146.83584594726562,
+            85.71321105957031,
+            209.5214385986328,
+            103.50115966796875
+          ],
+          "token_indices": [
+            20
+          ]
+        }
+      ],
+      "combined": [
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            0
+          ],
+          "text": "Gene name",
+          "bbox": [
+            36.659488677978516,
+            37.0,
+            87,
+            49.5
+          ],
+          "token_indices": [
+            6
+          ],
+          "token_fragments": [
+            {
+              "source_index": 6,
+              "text": "Gene name",
+              "bbox": [
+                36.5,
+                38.0,
+                87,
+                49.0
+              ]
+            }
+          ]
+        },
+        {
+          "row_nums": [
+            0
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "UCP1",
+          "bbox": [
+            91.5,
+            37.0,
+            146.5,
+            49.5
+          ],
+          "token_indices": [
+            6
+          ],
+          "token_fragments": [
+            {
+              "source_index": 6,
+              "text": "UCP1",
+              "bbox": [
+                94,
+                38.0,
+                117.5,
+                49.0
+              ]
+            }
+          ]
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            1
+          ],
+          "text": "0.128±0.044",
+          "bbox": [
+            91.5,
+            88.5,
+            146.5,
+            101.5
+          ],
+          "token_indices": [
+            20
+          ],
+          "token_fragments": [
+            {
+              "source_index": 20,
+              "text": "0.128±0.044",
+              "bbox": [
+                91.5,
+                90.0,
+                144,
+                100.5
+              ]
+            }
+          ]
+        },
+        {
+          "row_nums": [
+            3
+          ],
+          "column_nums": [
+            2
+          ],
+          "text": "0.016±0.045",
+          "bbox": [
+            148.5,
+            88.5,
+            209.5214385986328,
+            101.5
+          ],
+          "token_indices": [
+            20
+          ],
+          "token_fragments": [
+            {
+              "source_index": 20,
+              "text": "0.016±0.045",
+              "bbox": [
+                151,
+                90.0,
+                202.5,
+                100.5
+              ]
+            }
+          ]
+        }
+      ],
+      "ocr": {
+        "6": {
+          "text": "Gene name UCP1",
+          "bbox": [
+            36.5,
+            38.0,
+            117.5,
+            49.0
+          ],
+          "confidence": 0.99513,
+          "block_num": 0,
+          "line_num": 6,
+          "span_num": 0
+        },
+        "20": {
+          "text": "0.128±0.044 0.016±0.045",
+          "bbox": [
+            91.5,
+            90.0,
+            202.5,
+            100.5
+          ],
+          "confidence": 0.96139,
+          "block_num": 0,
+          "line_num": 20,
+          "span_num": 0
+        }
+      },
+      "metrics": {
+        "A": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.7136975102192493,
+          "grits_loc": 0.6490894872720154
+        },
+        "F": {
+          "acc_con": 0.0,
+          "grits_top": 1.0,
+          "grits_con": 0.8112820512820513,
+          "grits_loc": 0.7874786712206217
+        }
+      }
+    },
+    {
+      "split": "demo",
+      "number": 9,
+      "id": "09_paragraph_PMC1315350_table_0",
+      "ocr": {
+        "48": {
+          "text": "4. Problems with alcohol, substance or solvent misuse Section B (14–15)",
+          "bbox": [
+            101.0,
+            303.5,
+            421.0,
+            318.0
+          ],
+          "confidence": 0.992,
+          "block_num": 0,
+          "line_num": 48,
+          "span_num": 0
+        }
+      },
+      "orig_owner": [
+        [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "new_owner": [
+        [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ]
+    }
+  ]
+}

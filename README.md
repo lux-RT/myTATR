@@ -4,6 +4,20 @@
 
 使用微软 TATR 预训练结构模型与 RapidOCR（PP-OCRv6 small / ONNX Runtime），输出带文字的单元格。没有修改模型权重或重新训练。
 
+## 运行改进版
+
+在项目根目录运行 `.\run.bat --postprocess all`，启用合并冲突修复、跨格文字分配、文字拼接和边界修正。只想试一部分时可以运行 `.\run.bat --postprocess assignment text`。直接运行 `.\run.bat` 保留原来的识别规则。
+
+| 目的 | PowerShell 或 CMD 命令 |
+|---|---|
+| 在已有测试千图缓存上比较六组后处理，无需重新推理 | `.\run_benchmark.bat ablate` |
+| 在本机已有验证集缓存上重做六组对照 | `.\run_benchmark.bat ablate --out outputs/val-1000-seed42` |
+| 从本地 PubTables 数据生成新的验证集缓存和报告 | `.\run_benchmark.bat study` |
+
+每次对照默认新建 `outputs/ablation-时间/`，打开其中的 `index.html` 查看结果。原始缓存、本地权重和数据集不随 Git 仓库分发。[后处理实验结果](docs/postprocessing/README.md) · [算法、开关和复现方法](docs/postprocessing/method.md)
+
+在与调参样本按论文隔离的 796 张验证图上，组合方案的整表正确率从 6.66% 提高到 10.68%。原测试千图的回归结果从 7.30% 提高到 10.30%，逻辑重叠表从 27 张降到 0 张。前者用于验证，后者用于复核历史结果。[成功和失败案例](docs/postprocessing/cases.md)
+
 ## 当前电脑怎么运行
 
 在 PyCharm 打开 `D:\Projects\Codex\小毕设\myTATR`，进入底部 **Terminal（终端）**，输入：

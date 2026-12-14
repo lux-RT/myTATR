@@ -1,0 +1,104 @@
+{
+  "tables": 1000,
+  "unique_slots": 74856,
+  "cells": 68836,
+  "ocr_tokens": 73493,
+  "assigned": 67624,
+  "split_tokens": 99,
+  "verified_exports": 4000,
+  "metrics_sha256": "0dc3b88d9c485eaccf15cb917cd3da25aeccefb5f136938da9f6a2f0e3087db5",
+  "input_and_grid_checks": "Passed for every selected table: filelist, image, XML and three input digests, raw cell ownership, positive areas, fragment conservation, CSV and HTML reconstruction, PNG checksums and dimensions",
+  "verified_baseline_tables": 0,
+  "strict_rise_and_fall_vs_A": {
+    "B": {
+      "acc_con": [
+        0,
+        0
+      ],
+      "grits_top": [
+        0,
+        0
+      ],
+      "grits_con": [
+        0,
+        0
+      ],
+      "grits_loc": [
+        986,
+        14
+      ]
+    },
+    "C": {
+      "acc_con": [
+        38,
+        0
+      ],
+      "grits_top": [
+        0,
+        0
+      ],
+      "grits_con": [
+        467,
+        2
+      ],
+      "grits_loc": [
+        0,
+        0
+      ]
+    },
+    "D": {
+      "acc_con": [
+        2,
+        0
+      ],
+      "grits_top": [
+        0,
+        0
+      ],
+      "grits_con": [
+        48,
+        1
+      ],
+      "grits_loc": [
+        0,
+        0
+      ]
+    },
+    "E": {
+      "acc_con": [
+        0,
+        0
+      ],
+      "grits_top": [
+        9,
+        3
+      ],
+      "grits_con": [
+        5,
+        2
+      ],
+      "grits_loc": [
+        9,
+        4
+      ]
+    },
+    "F": {
+      "acc_con": [
+        42,
+        0
+      ],
+      "grits_top": [
+        9,
+        3
+      ],
+      "grits_con": [
+        474,
+        5
+      ],
+      "grits_loc": [
+        989,
+        11
+      ]
+    }
+  }
+}
