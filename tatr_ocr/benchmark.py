@@ -46,8 +46,26 @@ def check_config(actual, expected):
     if actual!=expected:raise ValueError('Cache configuration mismatch; choose a new output directory')
 
 
-@lru_cache(maxsize=1)
-def official_functions():
+def _reuse_identical_grids(metric):
+    """A small process-local cache for repeated input pairs across ablation arms."""
+    cache = {}
+
+    def key(grid):
+        values = tuple(grid.flat) if grid.dtype.hasobject else grid.tobytes()
+        return grid.shape, grid.dtype.str, values
+
+    def score(truth, prediction):
+        pair = key(truth), key(prediction)
+        if pair not in cache:
+            if len(cache) >= 8:
+                cache.clear()
+            cache[pair] = metric(truth, prediction)
+        return cache[pair]
+    return score
+
+
+@lru_cache(maxsize=2)
+def official_functions(reuse_grids=False):
     """Load only pure evaluator functions, avoiding DETR training dependencies.
 
     The complete upstream file remains byte-identical and hash-verified. Its
@@ -64,6 +82,9 @@ def official_functions():
     if {node.name for node in functions}!=names:raise ValueError('Official evaluation API changed')
     namespace={'np':np,'grits':grits,'postprocess':postprocess,'stat':stat,
                'grits_top':grits.grits_top,'grits_loc':grits.grits_loc,'grits_con':grits.grits_con}
+    if reuse_grids:
+        for name in ('grits_top', 'grits_loc', 'grits_con'):
+            namespace[name] = _reuse_identical_grids(namespace[name])
     exec(compile(ast.Module(body=functions,type_ignores=[]),str(file),'exec'),namespace)
     return namespace
 
@@ -105,10 +126,11 @@ def official_export_table(structure, cells):
                       'projected row header':c['subheader']} for c in cells]}
 
 
-def score_cells(truth, prediction):
+def score_cells(truth, prediction, *, reuse_grids=False):
     if not truth:raise ValueError('Empty ground truth is not an evaluable reference')
     if not prediction:return {name:0.0 for name in METRICS}
-    metrics=official_functions()['compute_metrics']('grits',[],[],[],truth,[],[],[],prediction)
+    functions=official_functions(True) if reuse_grids else official_functions()
+    metrics=functions['compute_metrics']('grits',[],[],[],truth,[],[],[],prediction)
     selected={name:float(metrics[name]) for name in METRICS}
     if not all(math.isfinite(v) and 0<=v<=1 for v in selected.values()):
         raise ValueError(f'Invalid metric values: {selected}')

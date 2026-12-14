@@ -12,7 +12,10 @@ if not exist "%TATR_PYTHON%" (
     exit /b 1
 )
 pushd "%~dp0"
-"%TATR_PYTHON%" -u -X utf8 "%~dp0run_benchmark.py" all %*
+set "DEFAULT_STAGE=all"
+if "%~1"=="study" set "DEFAULT_STAGE="
+if "%~1"=="ablate" set "DEFAULT_STAGE="
+"%TATR_PYTHON%" -u -X utf8 "%~dp0run_benchmark.py" %DEFAULT_STAGE% %*
 set "TATR_EXIT=%ERRORLEVEL%"
 popd
 exit /b %TATR_EXIT%

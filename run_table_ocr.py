@@ -30,6 +30,7 @@ def draw_overlay(image, table, tokens, path):
 
 
 def build_parser():
+    from tatr_ocr.fusion import FEATURES
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", nargs="+", type=Path, help="One or more cropped table images")
     parser.add_argument("--image-dir", type=Path, default=ROOT / "sample_images",
@@ -40,6 +41,8 @@ def build_parser():
     parser.add_argument("--threshold", type=float, default=.5)
     parser.add_argument("--ocr-scale", type=float, default=2.0)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--postprocess", nargs="+", choices=(*FEATURES, "all"), default=[],
+                        help="Enable individual postprocessing rules or all. Default: original pipeline.")
     return parser
 
 
@@ -75,7 +78,8 @@ def main():
     import torch
     from PIL import Image, ImageOps
     from transformers import AutoImageProcessor, TableTransformerForObjectDetection
-    from tatr_ocr.fusion import fuse
+    from tatr_ocr.fusion import FEATURES, fuse
+    features = FEATURES if "all" in args.postprocess else args.postprocess
     from tatr_ocr.export import html_document, write_csv
 
     torch.set_num_threads(args.threads)
@@ -104,7 +108,7 @@ def main():
                    zip(prediction["labels"], prediction["scores"], prediction["boxes"])]
         tatr_seconds = perf_counter() - start
         start = perf_counter()
-        table = fuse(objects, record["tokens"], args.threshold)
+        table = fuse(objects, record["tokens"], args.threshold, features=features, image=image)
         fusion_seconds = perf_counter() - start
         result = {"image": path.name, "size": list(image.size), "structure_threshold": args.threshold,
                   "objects": objects, "tokens": record["tokens"], "table": table,
@@ -121,7 +125,8 @@ def main():
                         "ambiguous_tokens": len(table["ambiguous_token_indices"]), "seconds": result["seconds"]})
         print(f"[{image_index}/{len(images)}] TATR+OCR {path.stem}: {table['rows']} rows x {table['columns']} columns, "
               f"{table['assigned_tokens']}/{len(record['tokens'])} text boxes assigned", flush=True)
-    summary = {"device": "cpu", "tatr": "microsoft/table-transformer-structure-recognition",
+    summary = {"device": "cpu", "postprocess": sorted(features),
+               "tatr": "microsoft/table-transformer-structure-recognition",
                "torch": torch.__version__, "transformers": version("transformers"),
                "ocr_engine": ocr["engine"], "ocr_version": ocr["version"],
                "ocr_model_family": ocr["model_family"], "ocr_model_tier": ocr["model_tier"],

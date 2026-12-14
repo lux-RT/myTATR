@@ -38,14 +38,56 @@ def sha(path):
 def emit(message):print(message,flush=True)
 
 
+def selected_images(data, out, split, ids):
+    """Use unpacked crops or extract just the selected JPEGs, never tar paths."""
+    directory = data / f'PubTables-1M-Structure_Images_{split.title()}'
+    for candidate in (directory / directory.name, directory):
+        if (candidate / (ids[0] + '.jpg')).is_file():
+            return candidate
+    archive = directory / (directory.name + '.tar')
+    if not archive.is_file():
+        archive = directory.with_suffix('.tar.gz')
+    target = out / 'images'
+    target.mkdir(parents=True, exist_ok=True)
+    wanted = {name + '.jpg' for name in ids}
+    with tarfile.open(archive, 'r|*') as tar:
+        for member in tar:
+            if len(tar.members) > 1000:
+                tar.members.clear()
+            name = Path(member.name).name
+            if not member.isfile() or name not in wanted:
+                continue
+            contents = tar.extractfile(member).read()
+            path = target / name
+            if path.exists():
+                if path.read_bytes() != contents:
+                    raise ValueError(f'Existing image differs: {name}')
+            else:
+                path.write_bytes(contents)
+            wanted.remove(name)
+            if not wanted:
+                break
+    if wanted:
+        raise ValueError(f'Missing selected images: {sorted(wanted)[:5]}')
+    return target
+
+
 def prepare(args):
     from tatr_ocr.benchmark import sample_ids,check_config
-    filelist=args.data/'PubTables-1M-Structure_Filelists/test_filelist.txt'
+    split=args.split
+    target=args.out/'manifest.json'
+    existing=read_json(target) if target.exists() else None
+    if existing is not None:
+        if existing['split']!=split:
+            raise ValueError('Dataset split mismatch; choose a new output directory')
+        check_config([existing['count'],existing['seed']],[args.count,args.seed])
+    filelist=args.data/'PubTables-1M-Structure_Filelists'/f'{split}_filelist.txt'
     ids=[Path(line.strip()).stem for line in filelist.read_text().splitlines() if line.strip()]
-    if len(ids)!=93834:raise ValueError('Expected the full official 93,834-table test population')
+    if len(ids)!={'test':93834,'val':94959}[split]:
+        raise ValueError(f'Expected the full official {split} population')
     chosen=sample_ids(ids,args.count,args.seed)
-    image_dir=args.data/'PubTables-1M-Structure_Images_Test/PubTables-1M-Structure_Images_Test'
-    xml_dir=args.data/'PubTables-1M-Structure_Annotations_Test'
+    image_dir=selected_images(args.data,args.out,split,chosen)
+    xml_dir=args.data/f'PubTables-1M-Structure_Annotations_{split.title()}'
     samples=[]
     for index,name in enumerate(chosen):
         image=image_dir/(name+'.jpg');xml=xml_dir/(name+'.xml')
@@ -53,13 +95,12 @@ def prepare(args):
         samples.append({'index':index+1,'id':name,'image':str(image.resolve()),'xml':str(xml.resolve()),
                         'image_sha256':sha(image),'xml_sha256':sha(xml)})
     manifest={'dataset':'bsmock/pubtables-1m','dataset_revision':'35b1c097807e0b07ec5313879b85956b7b3890db',
-              'split':'test','population':len(ids),'count':args.count,'seed':args.seed,
-              'sampling':'random.Random(seed).sample(sorted(official_test_ids), count), without replacement',
+              'split':split,'population':len(ids),'count':args.count,'seed':args.seed,
+              'sampling':f'random.Random(seed).sample(sorted(official_{split}_ids), count), without replacement',
               'filelist_sha256':sha(filelist),'samples':samples}
-    target=args.out/'manifest.json'
-    if target.exists():check_config(read_json(target),manifest)
+    if existing is not None:check_config(existing,manifest)
     else:write_json(target,manifest)
-    emit(f'Frozen {len(samples)} / {len(ids)} test tables; seed={args.seed}; manifest={sha(target)}')
+    emit(f'Frozen {len(samples)} / {len(ids)} {split} tables; seed={args.seed}; manifest={sha(target)}')
 
 
 def verify_manifest(out):
@@ -127,7 +168,7 @@ def predict(args):
         'model_revision':'f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343',
         'files':{n:sha(model_dir/n) for n in ['config.json','model.safetensors','preprocessor_config.json']},
         'torch':torch.__version__,'transformers':version('transformers'),'pillow':version('pillow'),
-        'threads':args.threads,'threshold':.5,'source_sha256':sha(__file__),
+        'threads':args.threads,'threshold':.5,'source_sha256':sha(__file__),'current_only':args.current_only,
         'official_resize':'PIL.Image.resize(round(width*1000/max_edge), round(height*1000/max_edge)); default resample',
         'current_resize':'existing local AutoImageProcessor settings'})
     torch.set_num_threads(args.threads)
@@ -139,7 +180,7 @@ def predict(args):
         if destination.exists():continue
         with Image.open(sample['image']) as raw:image=raw.convert('RGB')
         result={'id':sample['id'],'image_size':list(image.size)}
-        for mode in ['official','current']:
+        for mode in (['current'] if args.current_only else ['official','current']):
             start=perf_counter()
             try:
                 if mode=='official':
@@ -164,7 +205,7 @@ def predict(args):
             result[mode]['seconds']=perf_counter()-start
         write_json(destination,result)
         if sample['index']%10==0:emit(f'Structure predictions {sample["index"]}/{manifest["count"]}')
-    emit('Both structure prediction sets completed')
+    emit('OCR pipeline structure predictions completed' if args.current_only else 'Both structure prediction sets completed')
 
 
 def ocr(args):
@@ -306,6 +347,8 @@ def evaluate_one(sample,out):
 
 def evaluate(args):
     manifest=verify_manifest(args.out)
+    if read_json(args.out/'predict-config.json').get('current_only'):
+        raise ValueError('This cache has OCR pipeline predictions only. Use ablate instead of evaluate.')
     words_meta=read_json(args.out/'words-provenance.json')
     if set(words_meta['files'])!={s['id'] for s in manifest['samples']}:raise ValueError('Words IDs differ')
     for sample in manifest['samples']:
@@ -316,6 +359,8 @@ def evaluate(args):
                 raise ValueError(f'Incomplete {folder}: {name}')
     stage_config(args,'evaluation',{'source_sha256':sha(__file__),
         'helper_sha256':sha(ROOT/'tatr_ocr/benchmark.py'),'fusion_sha256':sha(ROOT/'tatr_ocr/fusion.py'),
+        'postprocess_sha256':{name:sha(ROOT/'tatr_ocr'/name) for name in
+                              ('assignment.py','boundary.py','conflict.py','text_processing.py')},
         'official_sources':read_json(ROOT/'third_party/tatr/provenance.json'),
         'predict_config_sha256':sha(args.out/'predict-config.json'),'ocr_config_sha256':sha(args.out/'ocr-config.json'),
         'word_provenance_sha256':sha(args.out/'words-provenance.json'),
@@ -403,9 +448,23 @@ def run_all(args):
     emit(f'Completed both systems. Report: {args.out / "测试结果.html"}')
 
 
+def ablate(args):
+    from tatr_ocr.ablation import run_ablation
+    run_ablation(args.out, args.results, args.workers, wait_for_inputs=args.wait_for_inputs)
+
+
+def study(args):
+    """Freeze validation inputs once, then compare postprocessors on the cache."""
+    for stage in (prepare, words, predict, ocr, ablate):
+        stage(args)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all'])
+    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate'])
+    parser.add_argument('--split',choices=['val','test'],help='Dataset for prepare (test) or study (val)')
+    parser.add_argument('--current-only',action='store_true',help='Only run the OCR pipeline structure pass in predict')
+    parser.add_argument('--results',type=Path,help='Separate directory for postprocessing comparisons')
     parser.add_argument('--data',type=Path,default=DEFAULT_DATA)
     parser.add_argument('--out',type=Path,help='Output directory; all defaults to a new timestamped run')
     parser.add_argument('--count',type=int,default=1000)
@@ -415,9 +474,28 @@ def main():
     parser.add_argument('--wait-for-inputs',action='store_true',help='Evaluate completed images while remaining OCR/predictions are still running')
     args=parser.parse_args()
     if not 1<=args.threads<=64 or not 1<=args.workers<=16:parser.error('Invalid worker/thread count')
+    if args.split and args.stage not in ('prepare','study'):
+        parser.error('--split is for prepare or study; other stages use the frozen manifest')
+    args.split=args.split or ('val' if args.stage=='study' else 'test')
+    if args.current_only and args.stage not in ('predict','study'):
+        parser.error('--current-only is for predict or study')
+    if args.stage=='study':
+        args.current_only=True
+    stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    if args.stage in ('study','ablate'):
+        args.results=(args.results or ROOT/'outputs'/f'ablation-{stamp}').resolve()
     if args.out is None:
-        args.out=ROOT/'outputs'/datetime.now().strftime('benchmark-%Y%m%d-%H%M%S-%f') if args.stage=='all' else DEFAULT_OUT
-    args.out=args.out.resolve();args.out.mkdir(parents=True,exist_ok=True)
+        if args.stage=='prepare' and args.split=='val':
+            parser.error('Use --out for a separate validation cache')
+        args.out=ROOT/'outputs'/f'benchmark-{stamp}' if args.stage in ('all','study') else DEFAULT_OUT
+    args.out=args.out.resolve()
+    if args.stage in ('study','ablate'):
+        if args.out.is_relative_to(args.results) or args.results.is_relative_to(args.out):
+            parser.error('Keep predictions (--out) and reports (--results) in separate directories')
+        if args.stage=='ablate' and not (args.out/'manifest.json').is_file():
+            parser.error(f'Missing cache manifest.json in {args.out}')
+    if args.stage!='ablate':
+        args.out.mkdir(parents=True,exist_ok=True)
     (run_all if args.stage=='all' else globals()[args.stage])(args)
 
 
