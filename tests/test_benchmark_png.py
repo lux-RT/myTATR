@@ -68,6 +68,26 @@ class BenchmarkPNGTests(unittest.TestCase):
             self.assertEqual(len(list(out.glob('*/*_overlay.png'))), 2)
             self.assertTrue(all(p.read_bytes() == data for p, data in before.items()))
 
+    def test_older_report_can_recover_cell_counts_from_matching_exports(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            sample = self.fixture(out)
+            runner.evaluate_one(sample, out)
+            path = out / "evaluated/table.json"
+            old = runner.read_json(path)
+            expected = {mode: old[mode].pop("cell_scores") for mode in ("current", "official")}
+            runner.write_json(path, old)
+            before = {p: p.read_bytes() for p in out.rglob("*.json")}
+            with patch.object(runner, "predict", side_effect=AssertionError):
+                runner.backfill_cell_scores(sample, out, old)
+            for mode, scores in expected.items():
+                self.assertEqual(old[mode]["cell_scores"], scores)
+            self.assertEqual(before, {p: p.read_bytes() for p in out.rglob("*.json")})
+            old["current"].pop("cell_scores")
+            old["current"]["metrics"]["acc_con"] = 0.
+            with self.assertRaisesRegex(ValueError, "Saved export differs"):
+                runner.backfill_cell_scores(sample, out, old)
+
     def test_render_requires_saved_exports(self):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)

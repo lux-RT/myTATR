@@ -1,0 +1,43 @@
+{
+  "manifest_sha256": "0c6e76dd6f3d94f0d25d7c3be6acbb09c592ee86990d62823ccc8320f44eae1f",
+  "split": "test",
+  "seed": 42,
+  "count": 1000,
+  "cell": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "rapidocr": "3.10.0",
+    "onnxruntime": "1.31.1",
+    "threads": 3,
+    "manifest_sha256": "0c6e76dd6f3d94f0d25d7c3be6acbb09c592ee86990d62823ccc8320f44eae1f",
+    "worker_sha256": "c25434dcd0aadbb5f3709c4220962a14e091e3ca15cde0dfdec1b585e6459858",
+    "crop_sha256": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+  },
+  "character": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "threads": 2,
+    "budget": 16,
+    "manifest_sha256": "0c6e76dd6f3d94f0d25d7c3be6acbb09c592ee86990d62823ccc8320f44eae1f",
+    "onnxruntime": "1.31.1",
+    "pillow": "13.0.0",
+    "source_sha256": {
+      "character_ocr.py": "75358347db790207c0d726cab69eb81a84b96f30d77a1dbd7ed35e5e23d00053",
+      "tatr_ocr/cell_crop.py": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+      "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+      "tatr_ocr/character_ctc.py": "caf6b8d026c568adf8f68e07d238c1459cbfbdbdd94d567579297653a61897a9",
+      "tatr_ocr/multiscale.py": "3af13324a474ca4f3c7e2b567fb6c1fd24ae992f54c04e1e8090d3b6e30b7908"
+    }
+  },
+  "words_sha256": "3c111deadafd8f445b21280300a7c5bb577ae446cd513bdaa45e539f0c10b23d",
+  "source_sha256": {
+    "fusion": "5d2972ec862cad0387c8d38dba28fef8710080990aa05ef07008be630f6d9d88",
+    "assignment": "c0f9bcec90f62dc72826c9ada75538809846ff1e81ff90c8bb313f615371ef54",
+    "boundary": "2f06eefdac0222102775b0414b482efd1f86602c5fc4b3674cae2bf7a49545b3",
+    "text_processing": "5a9c77f0c5263d7eb094d6d71788e16cadee0d147e898d27a0d01e2096720b3f",
+    "conflict": "9c5bf0d8214c66f26e07b5d9cc5b19d45d36f9c1ce1c38ba49cc20a1a7bf6e56",
+    "candidate_fusion": "cd423577c3b1d0273e2e504ce7f9cb89d8d9ffea15bef7a5de41be2af03ad4e4",
+    "context_consistency": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+    "ablation_inputs": "7adf81c436171cede1da078eb35ee761e4e38a2d1c1c953afb1c1eb428b5dfdd"
+  }
+}

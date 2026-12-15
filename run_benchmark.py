@@ -405,6 +405,22 @@ def evaluate(args):
     emit('Paired evaluation completed')
 
 
+def backfill_cell_scores(sample, out, record):
+    """Read old paired exports in memory. Preserve the cached predictions and scores."""
+    from tatr_ocr.benchmark import ground_truth
+    missing = [k for k in ("official", "current") if "cell_scores" not in record[k]]
+    if not missing:
+        return
+    filename = sample["id"] + ".json"
+    truth, _ = ground_truth(sample["xml"], read_json(out / "words" / filename))
+    for mode in missing:
+        saved = read_json(out / mode / filename)
+        if (saved["id"] != sample["id"] or saved["metrics"] != record[mode]["metrics"]
+                or saved["error"] != record[mode]["error"]):
+            raise ValueError(f"Saved export differs from paired evaluation: {mode}/{filename}")
+        record[mode]["cell_scores"] = cell_scores(truth, [] if saved["error"] else saved["cells"])
+
+
 def report(args):
     from tatr_ocr.benchmark import summarize,METRICS
     import csv
@@ -412,6 +428,8 @@ def report(args):
     if any(not evaluation_is_current(s,args.out) for s in manifest['samples']):
         raise ValueError('Evaluation results are incomplete or stale; run evaluate again')
     records=[read_json(args.out/'evaluated'/(s['id']+'.json')) for s in manifest['samples']]
+    for sample,record in zip(manifest['samples'],records,strict=True):
+        backfill_cell_scores(sample,args.out,record)
     result={'sample_count':manifest['count'],'seed':manifest['seed'],'population':manifest['population'],
             'manifest_sha256':sha(args.out/'manifest.json'),'created_utc':datetime.now(timezone.utc).isoformat(),
             'evaluation':'strict official GriTS and AccCon; fixed threshold 0.5; no test-set tuning',
@@ -482,8 +500,9 @@ def study(args):
 def main():
     from run_table_ocr import add_refinement_options, resolve_refinements
     parser=argparse.ArgumentParser(description=__doc__, epilog=(
-        'Run run_benchmark.bat for the original pair, or run_benchmark.bat '
-        '--layout-refine --threads 2 for the full OCR pipeline.'))
+        'Run run_benchmark.bat for the original pair or add --layout-refine --threads 2 '
+        'for the latest OCR pipeline. Use cell-ablate for nine paired contrasts or validation '
+        'for an article-disjoint comparison with the original OCR pipeline.'))
     parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate','cell-ablate','validation'])
     parser.add_argument('--split',choices=['val','test'],help='Dataset for prepare (test) or study (val)')
     parser.add_argument('--current-only',action='store_true',help='Only run the OCR pipeline structure pass in predict')

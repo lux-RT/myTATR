@@ -1,0 +1,32 @@
+{
+  "input_config": "9b79b531f0e5b859b15e9d6d8473b2c21a032e229416e0c61a97ecb98d2e2da7",
+  "selection": "4a6f282c560ecd484809e8b0216abd9bb068c72642542e1817f34effbfe93cd5",
+  "worker_sha256": "c753fa884ce339e4a28b725f1b8b939440e36f15be678df66d86691ff5f85d87",
+  "sources": {
+    "cell_ablation": "0ea231f536940b9249a2a5012d3af1837aa222c6b341c4340b3db821c4e55e37",
+    "benchmark": "b059cc99e723ac6afb39dc2e63d5ee80bfb030783a1c795515887644ed22a9e6",
+    "cell_metrics": "3850076cd5846d1bac32516da3bd42db8ab93868172d00ff7bbd1f4729a7fa78",
+    "character_fusion": "12468635c94fc883b3cb780751553d7172abb67bebe61ab6e9d0f7b6e1cf3c76",
+    "character_marks": "843cdc6c04f13725e88efed89bcb0cd1f8a9b212c3540205095b7c29e307f107",
+    "layout_refinement": "a3231e8e608e617d22303d6857b903b2233e5811329b30612b1c9454da343596",
+    "paired_cells": "ffa959d52149e964b32ee9980da98ce1dc0109bbe6c84a1ed1ca385300d40b8a"
+  },
+  "official": {
+    "postprocess.py": {
+      "source": "https://raw.githubusercontent.com/microsoft/table-transformer/16d124f616109746b7785f03085100f1f6247575/src/postprocess.py",
+      "sha256": "a7b3bdf0b0f9ea4b2ccd04bb0acca4bb05b1809d120edf556526a6d976d027db"
+    },
+    "LICENSE": {
+      "source": "https://raw.githubusercontent.com/microsoft/table-transformer/16d124f616109746b7785f03085100f1f6247575/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "eval.py": {
+      "source": "https://raw.githubusercontent.com/microsoft/table-transformer/16d124f616109746b7785f03085100f1f6247575/src/eval.py",
+      "sha256": "c806b289134315bbad876b51c3f577c0a84dd29d0102a2691d0d62531fcf6196"
+    },
+    "grits.py": {
+      "source": "https://raw.githubusercontent.com/microsoft/table-transformer/16d124f616109746b7785f03085100f1f6247575/src/grits.py",
+      "sha256": "75c13031657252c251f5d0b483aca2601e229a06d46e60d0aa3c739418f543d7"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "nine_prediction_and_metrics": 1000,
+  "layout_prediction_and_metrics": 1000,
+  "original_metrics": 1000,
+  "historical_input_hashes": 5000,
+  "paired_counts": 22000
+}

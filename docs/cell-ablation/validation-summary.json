@@ -1,0 +1,119 @@
+{
+  "all": {
+    "num_tables": 1000,
+    "failures": 0,
+    "matched_cells": 49686,
+    "reference_cells": 62940,
+    "predicted_cells": 61699,
+    "cell_match": 0.7894184938036225,
+    "cell_precision": 0.8052966822801018,
+    "cell_f1": 0.7972785404247467,
+    "acc_con": 0.15,
+    "grits_top": 0.9838719835087185,
+    "grits_con": 0.9543037586787116,
+    "grits_loc": 0.7380146241363743,
+    "exact_tables": 150,
+    "ci95_article_bootstrap": {
+      "acc_con": [
+        0.129,
+        0.172
+      ],
+      "grits_top": [
+        0.9807130728981511,
+        0.9870046763791959
+      ],
+      "grits_con": [
+        0.9495845671593037,
+        0.9585387027595026
+      ],
+      "grits_loc": [
+        0.731111376788651,
+        0.7444801697222635
+      ]
+    },
+    "num_articles": 1000
+  },
+  "simple": {
+    "num_tables": 477,
+    "failures": 0,
+    "matched_cells": 17863,
+    "reference_cells": 21578,
+    "predicted_cells": 21243,
+    "cell_match": 0.8278339049031421,
+    "cell_precision": 0.8408887633573412,
+    "cell_f1": 0.8343102683262885,
+    "acc_con": 0.19077568134171907,
+    "grits_top": 0.9967540313545962,
+    "grits_con": 0.9629884298914292,
+    "grits_loc": 0.7747120181600196,
+    "exact_tables": 91,
+    "ci95_article_bootstrap": {
+      "acc_con": [
+        0.155083857442348,
+        0.22641509433962265
+      ],
+      "grits_top": [
+        0.9946970870989741,
+        0.9982862228259287
+      ],
+      "grits_con": [
+        0.957825057621348,
+        0.9679361126588649
+      ],
+      "grits_loc": [
+        0.7657859917009796,
+        0.782828590237031
+      ]
+    },
+    "num_articles": 477
+  },
+  "complex": {
+    "num_tables": 523,
+    "failures": 0,
+    "matched_cells": 31823,
+    "reference_cells": 41362,
+    "predicted_cells": 40456,
+    "cell_match": 0.769377689666844,
+    "cell_precision": 0.7866076725331224,
+    "cell_f1": 0.7778972842161872,
+    "acc_con": 0.11281070745697896,
+    "grits_top": 0.9721229647276787,
+    "grits_con": 0.9463829400009566,
+    "grits_loc": 0.7045449167763745,
+    "exact_tables": 59,
+    "ci95_article_bootstrap": {
+      "acc_con": [
+        0.08604206500956023,
+        0.13957934990439771
+      ],
+      "grits_top": [
+        0.9663349095289469,
+        0.9775106166465968
+      ],
+      "grits_con": [
+        0.9388915816084127,
+        0.9533322117119147
+      ],
+      "grits_loc": [
+        0.6947388646184581,
+        0.7142490587416741
+      ]
+    },
+    "num_articles": 523
+  },
+  "original": {
+    "matched_cells": 45546,
+    "reference_cells": 62940,
+    "predicted_cells": 61386,
+    "cell_match": 0.7236415633937083,
+    "cell_precision": 0.7419607076532109,
+    "cell_f1": 0.7326866463973747
+  },
+  "paired": {
+    "ci95_pp": [
+      5.788953407022156,
+      7.43710227300385
+    ],
+    "delta_pp": 6.57769304099142
+  }
+}
