@@ -43,7 +43,44 @@ def build_parser():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--postprocess", nargs="+", choices=(*FEATURES, "all"), default=[],
                         help="Enable individual postprocessing rules or all. Default: original pipeline.")
+    parser.add_argument("--cell-ocr", action="store_true",
+                        help="Re-read predicted cells and fuse candidates. Implies --postprocess all "
+                             "unless individual rules are specified.")
     return parser
+
+
+def second_pass(args, images, results):
+    """Batch the local reads in the OCR environment, keeping the first pass intact."""
+    from cell_ocr import table_digest
+    from run_benchmark import read_json, sha, write_json
+    from tatr_ocr.candidate_fusion import combine
+    from tatr_ocr.export import html_document, write_csv
+
+    first, candidates = args.out / "first-pass", args.out / "cell-candidates"
+    manifest = first / "manifest.json"
+    samples = [{"id": f"{n:04}-{path.stem}", "image": str(path.resolve()), "image_sha256": sha(path)}
+               for n, path in enumerate(images, 1)]
+    write_json(manifest, {"samples": samples})
+    subprocess.run([str(args.ocr_python.resolve()), str(ROOT / "cell_ocr.py"),
+                    "--manifest", str(manifest.resolve()), "--tables", str(first.resolve()),
+                    "--out", str(candidates.resolve()), "--threads", str(args.threads)],
+                   check=True, cwd=ROOT)
+    for sample, result in zip(samples, results, strict=True):
+        stem = Path(sample["image"]).stem
+        data = read_json(first / (sample["id"] + ".json"))
+        local = read_json(candidates / (sample["id"] + ".json"))
+        if (local["image_sha256"] != sample["image_sha256"] or local["id"] != sample["id"]
+                or local["table_sha256"] != table_digest(data["table"])):
+            raise ValueError(f"Inconsistent local OCR record for {stem}")
+        start = perf_counter()
+        table = combine(data["table"], local["candidates"])
+        data["seconds"].update(cell_ocr=local["seconds"], candidate_fusion=perf_counter()-start)
+        data["table"] = table
+        write_json(args.out / (stem + ".json"), data)
+        (args.out / (stem + ".html")).write_text(html_document(stem, table), encoding="utf-8")
+        write_csv(args.out / (stem + ".csv"), table)
+        result.update(seconds=data["seconds"], cell_ocr=table["cell_ocr"],
+                      populated_cells=sum(bool(c["text"]) for c in table["cells"]))
 
 
 def main():
@@ -79,7 +116,8 @@ def main():
     from PIL import Image, ImageOps
     from transformers import AutoImageProcessor, TableTransformerForObjectDetection
     from tatr_ocr.fusion import FEATURES, fuse
-    features = FEATURES if "all" in args.postprocess else args.postprocess
+    all_rules = "all" in args.postprocess or (args.cell_ocr and not args.postprocess)
+    features = FEATURES if all_rules else args.postprocess
     from tatr_ocr.export import html_document, write_csv
 
     torch.set_num_threads(args.threads)
@@ -89,6 +127,8 @@ def main():
         args.model_dir, local_files_only=True, use_pretrained_backbone=False).eval()
     load_seconds = perf_counter() - start
     results = []
+    first = args.out / "first-pass" if args.cell_ocr else args.out
+    first.mkdir(exist_ok=True)
     for image_index, path in enumerate(images, 1):
         with Image.open(path) as source:
             image = ImageOps.exif_transpose(source).convert("RGB")
@@ -114,9 +154,10 @@ def main():
                   "objects": objects, "tokens": record["tokens"], "table": table,
                   "seconds": {"ocr": record["seconds"], "tatr": round(tatr_seconds, 4),
                               "fusion": round(fusion_seconds, 4)}}
-        (args.out / f"{path.stem}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        (args.out / f"{path.stem}.html").write_text(html_document(path.stem, table), encoding="utf-8")
-        write_csv(args.out / f"{path.stem}.csv", table)
+        label = f"{image_index:04}-{path.stem}" if args.cell_ocr else path.stem
+        (first / f"{label}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        (first / f"{label}.html").write_text(html_document(path.stem, table), encoding="utf-8")
+        write_csv(first / f"{label}.csv", table)
         draw_overlay(image, table, record["tokens"], args.out / f"{path.stem}_overlay.png")
         results.append({"image": path.name, "rows": table["rows"], "columns": table["columns"],
                         "cells": len(table["cells"]), "populated_cells": sum(bool(c["text"]) for c in table["cells"]),
@@ -125,7 +166,10 @@ def main():
                         "ambiguous_tokens": len(table["ambiguous_token_indices"]), "seconds": result["seconds"]})
         print(f"[{image_index}/{len(images)}] TATR+OCR {path.stem}: {table['rows']} rows x {table['columns']} columns, "
               f"{table['assigned_tokens']}/{len(record['tokens'])} text boxes assigned", flush=True)
-    summary = {"device": "cpu", "postprocess": sorted(features),
+    if args.cell_ocr:
+        del model, processor
+        second_pass(args, images, results)
+    summary = {"device": "cpu", "postprocess": sorted(features), "cell_ocr": args.cell_ocr,
                "tatr": "microsoft/table-transformer-structure-recognition",
                "torch": torch.__version__, "transformers": version("transformers"),
                "ocr_engine": ocr["engine"], "ocr_version": ocr["version"],
