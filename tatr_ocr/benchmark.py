@@ -138,6 +138,7 @@ def score_cells(truth, prediction, *, reuse_grids=False):
 
 
 def summarize(records, expected_count):
+    from .cell_metrics import aggregate_cells
     if len(records)!=expected_count or len({r['id'] for r in records})!=expected_count:
         raise ValueError('Summary must contain every unique selected table exactly once')
     summaries={}
@@ -145,6 +146,8 @@ def summarize(records, expected_count):
         rows=[r for r in records if category=='all' or r['category']==category]
         summary={'num_tables':len(rows),'failures':sum(bool(r.get('error')) for r in rows)}
         if rows:
+            if any("cell_scores" in r for r in rows):
+                summary.update(aggregate_cells([r["cell_scores"] for r in rows]))
             values=np.array([[r['metrics'][k] for k in METRICS] for r in rows],dtype=float)
             if not np.isfinite(values).all() or (values<0).any() or (values>1).any():
                 raise ValueError('Missing or invalid scores in summary')

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 from time import perf_counter, sleep
+from tatr_ocr.cell_metrics import CELL_FIELDS, cell_scores, percent
 
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DATA=ROOT.parent/'PubTables-1M复现/datasets/PubTables-1M-structure'
@@ -86,7 +87,13 @@ def prepare(args):
     ids=[Path(line.strip()).stem for line in filelist.read_text().splitlines() if line.strip()]
     if len(ids)!={'test':93834,'val':94959}[split]:
         raise ValueError(f'Expected the full official {split} population')
-    chosen=sample_ids(ids,args.count,args.seed)
+    selection={}
+    if getattr(args,'stage',None)=='validation':
+        from tatr_ocr.validation import validation_sample
+        if split!='val':raise ValueError('Validation must use the val split')
+        chosen,selection=validation_sample(ids,args.count,args.seed)
+    else:
+        chosen=sample_ids(ids,args.count,args.seed)
     image_dir=selected_images(args.data,args.out,split,chosen)
     xml_dir=args.data/f'PubTables-1M-Structure_Annotations_{split.title()}'
     samples=[]
@@ -99,6 +106,7 @@ def prepare(args):
               'split':split,'population':len(ids),'count':args.count,'seed':args.seed,
               'sampling':f'random.Random(seed).sample(sorted(official_{split}_ids), count), without replacement',
               'filelist_sha256':sha(filelist),'samples':samples}
+    manifest.update(selection)
     if existing is not None:check_config(existing,manifest)
     else:write_json(target,manifest)
     emit(f'Frozen {len(samples)} / {len(ids)} {split} tables; seed={args.seed}; manifest={sha(target)}')
@@ -210,6 +218,9 @@ def predict(args):
 
 
 def ocr(args):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    metadata_lock=Lock()
     manifest=verify_manifest(args.out)
     python=ROOT/'.venv-ocr-v6/Scripts/python.exe'
     if os.name!='nt':python=ROOT/'.venv-ocr-v6/bin/python'
@@ -238,18 +249,24 @@ def ocr(args):
         data=read_json(result)
         metadata={k:v for k,v in data.items() if k!='images'}
         meta_path=args.out/'ocr-metadata.json'
-        if meta_path.exists():
-            from tatr_ocr.benchmark import check_config
-            check_config(read_json(meta_path),metadata)
-        else:write_json(meta_path,metadata)
+        with metadata_lock:
+            if meta_path.exists():
+                from tatr_ocr.benchmark import check_config
+                check_config(read_json(meta_path),metadata)
+            else:write_json(meta_path,metadata)
         records={Path(r['image']).stem:r for r in data['images']}
         if set(records)!={s['id'] for s in samples}:raise ValueError('OCR batch IDs do not match selected inputs')
         for sample in samples:write_json(output/(sample['id']+'.json'),{'id':sample['id'],'error':None,**records[sample['id']]})
-    for offset in range(0,len(pending),25):
-        subset=pending[offset:offset+25]
+    def process(subset):
         run_batch(subset,f'batch-{subset[0]["index"]:04}-{subset[-1]["index"]:04}')
         done=len(list(output.glob('*.json')))
         emit(f'OCR outputs {done}/{manifest["count"]}')
+    subsets=[pending[offset:offset+25] for offset in range(0,len(pending),25)]
+    if getattr(args,"stage",None)=="validation" and args.workers>1:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            list(pool.map(process,subsets))
+    else:
+        for subset in subsets:process(subset)
     emit('OCR inference completed')
 
 
@@ -331,7 +348,7 @@ def evaluate_one(sample,out):
         post_seconds=perf_counter()-start
         # Metric implementation errors are fatal, not silently scored as model failures.
         metrics=score_cells(truth,cells)
-        result[mode]={'id':name,'category':category,'metrics':metrics,'error':error,
+        result[mode]={'id':name,'category':category,'metrics':metrics,'cell_scores':cell_scores(truth,cells),'error':error,
                       'seconds':{'structure':source['seconds'],'postprocess':post_seconds,
                                  'ocr':ocr_data.get('seconds',0) if mode=='current' else 0},
                       'rows':table['rows'] if table else 0,'columns':table['columns'] if table else 0}
@@ -359,6 +376,7 @@ def evaluate(args):
             if not args.wait_for_inputs and not (args.out/folder/(name+'.json')).exists():
                 raise ValueError(f'Incomplete {folder}: {name}')
     stage_config(args,'evaluation',{'source_sha256':sha(__file__),
+        'cell_metric_sha256':sha(ROOT/'tatr_ocr/cell_metrics.py'),
         'helper_sha256':sha(ROOT/'tatr_ocr/benchmark.py'),'fusion_sha256':sha(ROOT/'tatr_ocr/fusion.py'),
         'postprocess_sha256':{name:sha(ROOT/'tatr_ocr'/name) for name in
                               ('assignment.py','boundary.py','conflict.py','text_processing.py')},
@@ -412,9 +430,9 @@ def report(args):
         result[mode]['mean_seconds']['total']=sum(result[mode]['mean_seconds'].values())
         write_json(args.out/f'{mode}-summary.json',result[mode])
         with (args.out/f'{mode}-metrics.csv').open('w',encoding='utf-8-sig',newline='') as stream:
-            fields=['id','category','rows','columns',*METRICS,'structure_seconds','postprocess_seconds','ocr_seconds','error']
+            fields=['id','category','rows','columns',*CELL_FIELDS,*METRICS,'structure_seconds','postprocess_seconds','ocr_seconds','error']
             writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader()
-            for r in rows:writer.writerow({k:r[k] for k in ['id','category','rows','columns','error']}|r['metrics']|
+            for r in rows:writer.writerow({k:r[k] for k in ['id','category','rows','columns','error']}|r['cell_scores']|r['metrics']|
                                           {k+'_seconds':v for k,v in r['seconds'].items()})
     write_json(args.out/'comparison-summary.json',result)
     rows=''
@@ -422,12 +440,13 @@ def report(args):
         for mode,title in [('official','官方评价条件基线'),('current','TATR + PP-OCRv6 当前系统')]:
             r=result[mode][cat]
             if not r['num_tables']:continue
-            rows+=f'<tr><td>{label}</td><td>{title}</td><td>{r["num_tables"]}</td>'+''.join(f'<td>{100*r[k]:.2f}%</td>' for k in METRICS)+f'<td>{r["failures"]}</td></tr>'
+            rows+=f'<tr><td>{label}</td><td>{title}</td><td>{r["num_tables"]}</td><td>{percent(r["cell_match"])}</td><td>{r["matched_cells"]}/{r["reference_cells"]}</td><td>{percent(r["cell_f1"])}</td>'+''.join(f'<td>{100*r[k]:.2f}%</td>' for k in METRICS)+f'<td>{r["failures"]}</td></tr>'
     document=f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>1000张表格双版本测试结果</title>
 <style>body{{max-width:1200px;margin:48px auto;color:#203448;font:18px/1.8 SimSun,serif}}h1{{font-size:30px}}table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #bac7d1;padding:8px}}th{{background:#e9eff4}}a{{color:#245e88}}</style>
 <h1>PubTables-1M：1000 张测试表格双版本评估</h1>
 <p>从官方 93,834 张测试表格中固定随机抽取 {manifest['count']} 张，随机种子 {manifest['seed']}。两套系统采用相同图片和标准答案，使用官方 GriTS 与 AccCon 评价。所有失败样本计入分母。</p>
-<table><tr><th>分组</th><th>流程</th><th>样本数</th><th>AccCon</th><th>GriTS Top</th><th>GriTS Con</th><th>GriTS Loc</th><th>运行失败</th></tr>{rows}</table>
+<p>主指标为非空单元格完全匹配率。行列跨度和原始文本均一致才算匹配。先汇总正确格数，再除以全部非空标注格数。</p>
+<table><tr><th>分组</th><th>流程</th><th>样本数</th><th>匹配率</th><th>匹配 / 标注</th><th>单元格 F1</th><th>AccCon</th><th>GriTS Top</th><th>GriTS Con</th><th>GriTS Loc</th><th>运行失败</th></tr>{rows}</table>
 <p>AccCon 是整表内容完全正确的比例；GriTS 是平均相似度分数，不是整表成功率。简单表与复杂表按官方标准答案是否包含跨行或跨列单元格划分。</p>
 <p>论文表 4 中 Canonical / DETR / All 的参考值依次为：AccCon 81.38%、GriTS Top 98.45%、GriTS Con 98.46%、GriTS Loc 97.81%。论文是全测试集结果，权重、代码及样本范围需结合本次记录解释，不能仅凭数值接近认定完成全部论文实验。</p>
 <p>官方评价条件基线采用微软 Hugging Face 发布权重、官方最长边 1000 像素预处理、官方词信息及后处理。当前系统保留原有 AutoImageProcessor、PP-OCRv6 small（放大 2 倍）及文字融合流程。因此差值同时包含预处理、OCR 和后处理的影响。</p>
@@ -465,14 +484,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__, epilog=(
         'Run run_benchmark.bat for the original pair, or run_benchmark.bat '
         '--layout-refine --threads 2 for the full OCR pipeline.'))
-    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate'])
+    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate','cell-ablate','validation'])
     parser.add_argument('--split',choices=['val','test'],help='Dataset for prepare (test) or study (val)')
     parser.add_argument('--current-only',action='store_true',help='Only run the OCR pipeline structure pass in predict')
     parser.add_argument('--results',type=Path,help='Separate directory for postprocessing comparisons')
     parser.add_argument('--data',type=Path,default=DEFAULT_DATA)
     parser.add_argument('--out',type=Path,help='Output directory; all defaults to a new timestamped run')
     parser.add_argument('--count',type=int,default=1000)
-    parser.add_argument('--seed',type=int,default=42)
+    parser.add_argument('--seed',type=int)
     parser.add_argument('--threads',type=int,default=3)
     parser.add_argument('--workers',type=int,default=2)
     add_refinement_options(parser)
@@ -481,6 +500,24 @@ def main():
                              'candidate directories as needed. By default run inference from images.')
     parser.add_argument('--wait-for-inputs',action='store_true',help='Evaluate completed images while remaining OCR/predictions are still running')
     args=parser.parse_args()
+    if args.seed is None:args.seed=20261215 if args.stage=='validation' else 42
+    if not 1<=args.threads<=64 or not 1<=args.workers<=16:parser.error('Invalid worker/thread count')
+    if args.stage in ('cell-ablate','validation'):
+        if (args.postprocess or args.cell_ocr or args.character_ocr or args.layout_refine or args.split
+                or args.current_only or args.wait_for_inputs or args.results):
+            parser.error('cell-ablate and validation use fixed pipelines. Use --out for results.')
+        if args.reuse_cache and (args.stage!='cell-ablate' or len(args.reuse_cache)!=3):
+            parser.error('cell-ablate takes --reuse-cache RAW CELLS CHARACTERS. validation uses fresh inputs.')
+        stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+        args.out=(args.out or ROOT/'outputs'/f'{args.stage}-{stamp}').resolve()
+        if args.stage=='cell-ablate':
+            from tatr_ocr.cell_ablation import run_ablation
+            return run_ablation(args)
+        from tatr_ocr.enhanced_benchmark import run_enhanced
+        args.current_only=args.layout_refine=True
+        args.split='val'
+        resolve_refinements(args)
+        return run_enhanced(args)
     resolve_refinements(args)
     if args.postprocess:
         if args.stage!='all' or args.results or args.wait_for_inputs:
@@ -489,7 +526,6 @@ def main():
             parser.error('Supply one raw cache followed by one candidate directory per enabled OCR pass')
     elif args.reuse_cache:
         parser.error('--reuse-cache requires an OCR enhancement such as --layout-refine')
-    if not 1<=args.threads<=64 or not 1<=args.workers<=16:parser.error('Invalid worker/thread count')
     if args.split and args.stage not in ('prepare','study'):
         parser.error('--split is for prepare or study; other stages use the frozen manifest')
     args.split=args.split or ('val' if args.stage=='study' else 'test')

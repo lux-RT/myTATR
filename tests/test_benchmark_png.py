@@ -24,7 +24,8 @@ class BenchmarkPNGTests(unittest.TestCase):
         words = [dict(text='Alpha', bbox=[5, 5, 45, 20], block_num=0, line_num=0, span_num=0),
                  dict(text='42', bbox=[5, 35, 25, 50], block_num=0, line_num=1, span_num=0)]
         runner.write_json(out / 'words/table.json', words)
-        runner.write_json(out / 'ocr/table.json', dict(tokens=words, image_size=[100, 60], error=None, seconds=.1))
+        tokens = [dict(word, confidence=.99) for word in words]
+        runner.write_json(out / 'ocr/table.json', dict(tokens=tokens, image_size=[100, 60], error=None, seconds=.1))
         runner.write_json(out / 'predictions/table.json', {
             'image_size': [100, 60],
             'official': dict(boxes=boxes, labels=[0, 2, 2, 1], scores=[1] * 4, error=None, seconds=.1),
@@ -42,6 +43,10 @@ class BenchmarkPNGTests(unittest.TestCase):
             sample = self.fixture(out)
             before = Path(sample['image']).read_bytes()
             runner.evaluate_one(sample, out)
+            row = runner.read_json(out / "evaluated/table.json")
+            self.assertIsNone(row["current"]["error"])
+            self.assertEqual(row["current"]["cell_scores"]["matched_cells"], 2)
+            self.assertEqual(row["official"]["cell_scores"]["cell_match"], 1.)
             for mode in ['official', 'current']:
                 path = out / mode / 'table_overlay.png'
                 self.assertTrue(path.is_file(), f'{mode} evaluation must also export PNG')
@@ -97,6 +102,8 @@ class BenchmarkPNGTests(unittest.TestCase):
             with Image.open(out / 'current/table_overlay.png') as image:
                 self.assertEqual(image.getpixel((0, 0)), (180, 0, 0))
             self.assertEqual(runner.read_json(out / 'current/table.json')['error'], 'No usable table')
+            counts = runner.read_json(out / "current/table.json")["cell_scores"]
+            self.assertEqual((counts["matched_cells"], counts["reference_cells"]), (0, 2))
 
 
 if __name__ == '__main__':

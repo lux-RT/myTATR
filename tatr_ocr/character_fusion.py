@@ -103,6 +103,9 @@ def _spacing(index, old, beams, ctx):
             proposed = _spacing_candidate(old, text)
             votes[proposed] += mass
     for new, total in votes.most_common():
+        # The original thresholds use a sum over two views. Preserve the
+        # per-view evidence threshold in the single, unenhanced control.
+        total *= 2 / len(beams)
         # Include partial one-sided gaps in the support for a binary operator.
         support = [sum(m for s, m in b.items() if _spacing_candidate(old, s) == new) for b in beams]
         contextual = ctx.format_vote(index, new)
@@ -115,7 +118,7 @@ def _spacing(index, old, beams, ctx):
     return None
 
 
-def _operator_style(cells, candidates, greedy):
+def _operator_style(cells, candidates, greedy, views):
     """Find repeated numeric pairs with consistent spacing in this table.
 
     Require both existing spaced pairs and supporting crops. Never infer a
@@ -135,28 +138,28 @@ def _operator_style(cells, candidates, greedy):
         for i, spaced in group.items():
             if i not in candidates:
                 continue
-            support = [_paths(candidates[i], v, greedy).get(spaced, 0.) for v in VIEWS]
-            if sum(support) >= .5:
+            support = [_paths(candidates[i], v, greedy).get(spaced, 0.) for v in views]
+            if sum(support) / len(views) >= .25:
                 confirmed += 1
         if confirmed >= 3:
             result.update((i, s) for i, s in group.items() if cells[i]["text"] != s)
     return result
 
 
-def _select(index, cell, lines, ctx, greedy):
+def _select(index, cell, lines, ctx, greedy, views):
     old = cell["text"]
     prior = cell.get("second_pass", {})
-    beams = [_paths(lines, v, greedy) for v in VIEWS]
+    beams = [_paths(lines, v, greedy) for v in views]
     if not all(beams):
         return None
-    score = min(line[v]["confidence"] for v in VIEWS for line in lines)
+    score = min(line[v]["confidence"] for v in views for line in lines)
     if old and score >= .75:
         edit = _mark_edit(old, beams) or _spacing(index, old, beams, ctx)
         if edit:
             return edit
     # Exact agreement across views is necessary, never sufficient on its own.
     best = [next(iter(b)) for b in beams]
-    if best[0] != best[1] or best[0] == old or score < .88:
+    if len(set(best)) != 1 or best[0] == old or score < .88:
         return None
     new = best[0]
     weights = [b[new] for b in beams]
@@ -189,7 +192,7 @@ def _select(index, cell, lines, ctx, greedy):
     return None
 
 
-def refine(table, rows, points, *, mode="beam"):
+def refine(table, rows, points, *, mode="beam", enhanced=True, protect=True):
     """Freeze all input evidence. Save each decision without changing the layout."""
     if mode not in ("guard", "greedy", "beam"):
         raise ValueError("Unknown character fusion mode")
@@ -202,12 +205,13 @@ def refine(table, rows, points, *, mode="beam"):
         if index in candidates or not 0 <= index < len(cells) or not row["lines"]:
             raise ValueError("Duplicate, invalid or empty character candidate")
         candidates[index] = row["lines"]
-    styles = {} if mode == "guard" else _operator_style(cells, candidates, mode == "greedy")
+    views = VIEWS if enhanced else ("plain",)
+    styles = {} if mode == "guard" else _operator_style(cells, candidates, mode == "greedy", views)
     counts = Counter()
     for i, cell in enumerate(cells):
         old = cell["text"]
         prior = cell.get("second_pass", {})
-        if prior.get("accepted") and _unsafe_prior(prior, old):
+        if protect and prior.get("accepted") and _unsafe_prior(prior, old):
             edit = prior["original"], "guard", []
         elif mode == "guard":
             continue
@@ -216,7 +220,7 @@ def refine(table, rows, points, *, mode="beam"):
         elif i in styles:
             edit = styles[i], "operator_style", []
         elif i in candidates:
-            edit = _select(i, cell, candidates[i], ctx, mode == "greedy")
+            edit = _select(i, cell, candidates[i], ctx, mode == "greedy", views)
         else:
             continue
         if not edit:

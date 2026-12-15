@@ -3,6 +3,7 @@ from contextlib import redirect_stderr
 import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -135,12 +136,46 @@ class EnhancedRun(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "new --out"):
                 self.execute(self.out)
 
+    def test_validation_scores_original_on_the_same_reference_including_failures(self):
+        def candidates(stage, manifest, tables, dest, args, size):
+            self.assertEqual(size, 1)
+            self.worker(stage, manifest, tables, dest, args.threads)
+
+        def predict(command, **kwargs):
+            self.assertIn("--current-only", command)
+            self.predict(SimpleNamespace(out=self.out, current_only=True, threads=2))
+
+        with patch("sys.argv", ["run_benchmark.py", "validation", "--threads", "2",
+                                 "--count", "2", "--out", str(self.out)]), \
+                patch.multiple(enhanced, prepare=self.prepare, words=self.words, ocr=self.ocr,
+                               ProcessPoolExecutor=ThreadPoolExecutor, validation_candidates=candidates), \
+                patch.object(enhanced.subprocess, "run", side_effect=predict):
+            runner.main()
+        summary = read_json(self.out / "summary.json")
+        self.assertEqual(summary["original"]["cell_match"], .5)
+        self.assertEqual(summary["all"]["cell_match"], .5)
+        self.assertEqual(summary["paired"]["ci95_pp"], [0., 0.])
+        self.assertIn("original_cell_match", (self.out / "metrics.csv").read_text(encoding="utf-8-sig"))
+
+    def test_validation_partitions_cover_each_crop_once(self):
+        with patch.object(enhanced, "run_candidate_worker") as worker:
+            args = SimpleNamespace(threads=2, workers=3)
+            enhanced.validation_candidates("character", "manifest", "tables", "dest", args, 11)
+        self.assertEqual(worker.call_args_list[0].args[5:], ("--count", "1"))
+        indices = [1]
+        for call in worker.call_args_list[1:]:
+            start, count = int(call.args[6]), int(call.args[8])
+            indices.extend(range(start, start+count))
+        self.assertEqual(sorted(indices), list(range(1, 12)))
+
     def test_full_run_and_replay_score_every_table_without_old_scores(self):
         with patch.multiple(enhanced, words=self.words, predict=self.predict, ocr=self.ocr,
                             run_candidate_worker=self.worker):
             self.execute(self.out)
         summary = read_json(self.out / "summary.json")["all"]
         self.assertEqual((summary["num_tables"], summary["failures"], summary["acc_con"]), (2, 1, .5))
+        self.assertEqual((summary["reference_cells"], summary["matched_cells"], summary["cell_match"]),
+                         (4, 2, .5))
         original = read_json(self.out / "combined/a.json")
         self.assertIn("layout_refinement", original["table"])
         self.assertIn("character_ocr", original["table"])
