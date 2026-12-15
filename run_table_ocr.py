@@ -46,6 +46,8 @@ def build_parser():
     parser.add_argument("--cell-ocr", action="store_true",
                         help="Re-read predicted cells and fuse candidates. Implies --postprocess all "
                              "unless individual rules are specified.")
+    parser.add_argument("--character-ocr", action="store_true",
+                        help="Add protected character-level decoding at two scales. Implies --cell-ocr.")
     return parser
 
 
@@ -83,9 +85,53 @@ def second_pass(args, images, results):
                       populated_cells=sum(bool(c["text"]) for c in table["cells"]))
 
 
+def character_pass(args, results):
+    """Keep the cell-pass predictions and use only crops and text for refinement."""
+    from PIL import Image, ImageOps
+    from cell_ocr import table_digest
+    from review_character_changes import changes, write_review
+    from run_benchmark import read_json, sha, write_json
+    from tatr_ocr.character_fusion import refine
+    from tatr_ocr.character_marks import point_candidates
+    from tatr_ocr.export import html_document, write_csv
+
+    manifest = args.out / "first-pass" / "manifest.json"
+    samples = read_json(manifest)["samples"]
+    before, candidates = args.out / "before-character", args.out / "character-candidates"
+    for sample in samples:
+        stem = Path(sample["image"]).stem
+        write_json(before / (sample["id"] + ".json"), read_json(args.out / (stem + ".json")))
+    subprocess.run([str(args.ocr_python.resolve()), str(ROOT / "character_ocr.py"),
+                    "--manifest", str(manifest.resolve()), "--tables", str(before.resolve()),
+                    "--out", str(candidates.resolve()), "--threads", str(args.threads)],
+                   check=True, cwd=ROOT)
+    review = []
+    for sample, result in zip(samples, results, strict=True):
+        path = Path(sample["image"])
+        filename = sample["id"] + ".json"
+        data, local = read_json(before / filename), read_json(candidates / filename)
+        if (local["id"] != sample["id"] or local["table_sha256"] != table_digest(data["table"])
+                or local["image_sha256"] != sample["image_sha256"] or sha(path) != local["image_sha256"]):
+            raise ValueError(f"Inconsistent character OCR record for {path.stem}")
+        start = perf_counter()
+        with Image.open(path) as raw:
+            points = point_candidates(ImageOps.exif_transpose(raw), data["table"]["cells"])
+        table = refine(data["table"], local["rows"], points)
+        data["seconds"].update(character_ocr=local["seconds"], character_fusion=perf_counter()-start)
+        data["table"] = table
+        write_json(args.out / (path.stem + ".json"), data)
+        (args.out / (path.stem + ".html")).write_text(html_document(path.stem, table), encoding="utf-8")
+        write_csv(args.out / (path.stem + ".csv"), table)
+        result.update(seconds=data["seconds"], character_ocr=table["character_ocr"],
+                      populated_cells=sum(bool(c["text"]) for c in table["cells"]))
+        review.extend(changes(path, path.name, table))
+    write_review(candidates / "review.html", review)
+
+
 def main():
     parser = build_parser()
     args = parser.parse_args()
+    args.cell_ocr = args.cell_ocr or args.character_ocr
     if not 0 < args.threshold <= 1 or not 1 <= args.threads <= 64 or not 0 < args.ocr_scale <= 4:
         parser.error("threshold must be in (0,1], threads in [1,64], OCR scale in (0,4]")
     try:
@@ -169,6 +215,8 @@ def main():
     if args.cell_ocr:
         del model, processor
         second_pass(args, images, results)
+    if args.character_ocr:
+        character_pass(args, results)
     summary = {"device": "cpu", "postprocess": sorted(features), "cell_ocr": args.cell_ocr,
                "tatr": "microsoft/table-transformer-structure-recognition",
                "torch": torch.__version__, "transformers": version("transformers"),
@@ -178,6 +226,8 @@ def main():
                "onnxruntime_version": ocr["onnxruntime_version"], "ocr_scale": args.ocr_scale,
                "model_load_seconds": round(load_seconds, 4), "images": results,
                "limitations": "Cropped-table smoke test; token assignment rate is NOT OCR accuracy or GriTS."}
+    if args.character_ocr:
+        summary["character_ocr"] = True
     (args.out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Outputs: {args.out.resolve()}", flush=True)
 

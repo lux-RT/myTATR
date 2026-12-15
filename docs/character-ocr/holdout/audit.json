@@ -1,0 +1,29 @@
+{
+  "verified_tables": 200,
+  "verified_exports": 600,
+  "previous_metrics_sha256": "545ac367ca5d84e82934aba892b21e9fae0088234c7f7f81d347c6e40b9b46b9",
+  "metrics_sha256": "3ba39d6879bfa865ffa67e85c53399df2162b5e82b24fb1fec5743b80d2e0164",
+  "transitions": [
+    {
+      "index": 153,
+      "id": "PMC2841087_table_1",
+      "edits": {
+        "point_pixels": 1
+      },
+      "transition": "gained"
+    }
+  ],
+  "articles": 200,
+  "seed": 42,
+  "replicates": 2000,
+  "beam_minus_baseline_95": {
+    "acc_con": [
+      0.0,
+      0.015
+    ],
+    "grits_con": [
+      0.000562743995784269,
+      0.0017076713600391936
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "verified_tables": 1000,
+  "verified_exports": 3000,
+  "previous_metrics_sha256": "50dd9d3453bb0b768d709d78883aac4d3ec9213d67ff9938ea596982843f77e8",
+  "metrics_sha256": "d651f110624cea901982731c39918cb5fe476106c6b55e83c07cf6fcf342ce16",
+  "transitions": [
+    {
+      "index": 172,
+      "id": "PMC5066972_table_2",
+      "edits": {
+        "typography": 8
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 241,
+      "id": "PMC5089761_table_2",
+      "edits": {
+        "spacing": 3
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 285,
+      "id": "PMC4849737_table_1",
+      "edits": {
+        "operator_style": 2
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 472,
+      "id": "PMC2531112_table_0",
+      "edits": {
+        "spacing": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 587,
+      "id": "PMC2174505_table_2",
+      "edits": {
+        "operator_style": 2
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 705,
+      "id": "PMC4658101_table_4",
+      "edits": {
+        "operator_style": 25
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 761,
+      "id": "PMC4392627_table_1",
+      "edits": {
+        "spacing": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 785,
+      "id": "PMC5159971_table_1",
+      "edits": {
+        "operator_style": 4
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 873,
+      "id": "PMC4456378_table_0",
+      "edits": {
+        "typography": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 954,
+      "id": "PMC5832306_table_1",
+      "edits": {
+        "typography": 2
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 996,
+      "id": "PMC4791476_table_1",
+      "edits": {
+        "spacing": 1
+      },
+      "transition": "gained"
+    }
+  ],
+  "articles": 987,
+  "seed": 42,
+  "replicates": 2000,
+  "beam_minus_baseline_95": {
+    "acc_con": [
+      0.005005005005005005,
+      0.018018018018018018
+    ],
+    "grits_con": [
+      0.0008380825185319844,
+      0.0014245135044466772
+    ]
+  }
+}

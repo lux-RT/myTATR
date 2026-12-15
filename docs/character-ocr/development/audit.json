@@ -1,0 +1,55 @@
+{
+  "verified_tables": 200,
+  "verified_exports": 600,
+  "previous_metrics_sha256": "a2464350c72062f66a04820bd17359213e595df8806f1bf1001a88a587e591f3",
+  "metrics_sha256": "8a68c3d52119767cc2d3b65e365bda282dfe7a776ea617927ff41d7176fe6898",
+  "transitions": [
+    {
+      "index": 2,
+      "id": "PMC2987916_table_0",
+      "edits": {
+        "point_pixels": 1,
+        "extra_mark": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 51,
+      "id": "PMC4881975_table_1",
+      "edits": {
+        "typography": 1,
+        "spacing": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 113,
+      "id": "PMC3362761_table_1",
+      "edits": {
+        "point_pixels": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 161,
+      "id": "PMC2988692_table_2",
+      "edits": {
+        "paired_closer": 1
+      },
+      "transition": "gained"
+    }
+  ],
+  "articles": 199,
+  "seed": 42,
+  "replicates": 2000,
+  "beam_minus_baseline_95": {
+    "acc_con": [
+      0.004975124378109453,
+      0.04020100502512563
+    ],
+    "grits_con": [
+      0.0005183511045128076,
+      0.004748588106609523
+    ]
+  }
+}

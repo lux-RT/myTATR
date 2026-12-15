@@ -1,0 +1,36 @@
+{
+  "split": "test",
+  "seed": 42,
+  "count": 1000,
+  "baseline_config_sha256": "b4ee577a5369020f135bd516becd29be75fc823238243a5a56dc0eee20c3cde3",
+  "character": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "threads": 2,
+    "budget": 16,
+    "manifest_sha256": "0c6e76dd6f3d94f0d25d7c3be6acbb09c592ee86990d62823ccc8320f44eae1f",
+    "onnxruntime": "1.31.1",
+    "pillow": "13.0.0",
+    "source_sha256": {
+      "character_ocr.py": "75358347db790207c0d726cab69eb81a84b96f30d77a1dbd7ed35e5e23d00053",
+      "tatr_ocr/cell_crop.py": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+      "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+      "tatr_ocr/character_ctc.py": "caf6b8d026c568adf8f68e07d238c1459cbfbdbdd94d567579297653a61897a9",
+      "tatr_ocr/multiscale.py": "3af13324a474ca4f3c7e2b567fb6c1fd24ae992f54c04e1e8090d3b6e30b7908"
+    }
+  },
+  "arms": [
+    "baseline",
+    "guard",
+    "greedy",
+    "beam"
+  ],
+  "source_sha256": {
+    "run_character_benchmark.py": "4ed27e8c303e55b03258d2685804ca949c515770a8e3afa40d9623d3ba476426",
+    "tatr_ocr/character_marks.py": "843cdc6c04f13725e88efed89bcb0cd1f8a9b212c3540205095b7c29e307f107",
+    "tatr_ocr/character_fusion.py": "1de76761fb41d8dcd54fb3bb35048940079c24f84da24c679e9e8e785ff0184c",
+    "tatr_ocr/candidate_fusion.py": "cd423577c3b1d0273e2e504ce7f9cb89d8d9ffea15bef7a5de41be2af03ad4e4",
+    "run_cell_benchmark.py": "f8421b82f8038fecffc8e760307340fc6b004d47a8c2836e787cbb10f43b2c2f",
+    "audit_cell_results.py": "29a27bdbe6768f9cdbdf7ec9efa1fb4f096c062b7eb4439a2ad5662eb58fd23a"
+  }
+}

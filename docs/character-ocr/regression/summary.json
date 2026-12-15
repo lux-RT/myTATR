@@ -1,0 +1,221 @@
+{
+  "tables": 1000,
+  "decisions": {
+    "spacing": 147,
+    "bracket": 26,
+    "typography": 186,
+    "guard": 55,
+    "operator_style": 247,
+    "decimal_separator": 10,
+    "point_pixels": 42
+  },
+  "crops": 14930,
+  "changed_tables": 255,
+  "changed_cells": 713,
+  "seconds_per_table": 0.763124214249663,
+  "comparable_tables": 815,
+  "cell_changes": {
+    "edits_before": 11943,
+    "edits_after": 11248,
+    "beam_fixed": 471,
+    "spacing/fixed": 87,
+    "greedy_fixed": 367,
+    "bracket/fixed": 12,
+    "beam_still_wrong": 93,
+    "bracket/still_wrong": 10,
+    "spacing/still_wrong": 39,
+    "guard_broken": 19,
+    "greedy_broken": 34,
+    "beam_broken": 35,
+    "guard/broken": 19,
+    "greedy_still_wrong": 54,
+    "typography/still_wrong": 13,
+    "typography/fixed": 148,
+    "operator_style/fixed": 191,
+    "decimal_separator/fixed": 4,
+    "guard_still_wrong": 15,
+    "guard/still_wrong": 15,
+    "operator_style/still_wrong": 15,
+    "guard_fixed": 6,
+    "guard/fixed": 6,
+    "decimal_separator/broken": 6,
+    "operator_style/broken": 6,
+    "point_pixels/fixed": 23,
+    "point_pixels/broken": 3,
+    "spacing/broken": 1,
+    "point_pixels/still_wrong": 1
+  },
+  "content_similarity": {
+    "unchanged": 748,
+    "improved": 218,
+    "declined": 34
+  },
+  "all": {
+    "baseline": {
+      "count": 1000,
+      "exact": 125,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.125,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9471728252809425,
+      "grits_loc": 0.7303427486826977
+    },
+    "guard": {
+      "count": 1000,
+      "exact": 125,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.125,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9471949228194618,
+      "grits_loc": 0.7303427486826977
+    },
+    "greedy": {
+      "count": 1000,
+      "exact": 132,
+      "gained": 7,
+      "lost": 0,
+      "acc_con": 0.132,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.947960203499178,
+      "grits_loc": 0.7303427486826977
+    },
+    "beam": {
+      "count": 1000,
+      "exact": 136,
+      "gained": 11,
+      "lost": 0,
+      "acc_con": 0.136,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9482782573165939,
+      "grits_loc": 0.7303427486826977
+    }
+  },
+  "simple": {
+    "baseline": {
+      "count": 482,
+      "exact": 78,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.16182572614107885,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9527271379001625,
+      "grits_loc": 0.7661128122297728
+    },
+    "guard": {
+      "count": 482,
+      "exact": 78,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.16182572614107885,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9527011548206333,
+      "grits_loc": 0.7661128122297728
+    },
+    "greedy": {
+      "count": 482,
+      "exact": 80,
+      "gained": 2,
+      "lost": 0,
+      "acc_con": 0.16597510373443983,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9535567347773445,
+      "grits_loc": 0.7661128122297728
+    },
+    "beam": {
+      "count": 482,
+      "exact": 82,
+      "gained": 4,
+      "lost": 0,
+      "acc_con": 0.17012448132780084,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9540322628281033,
+      "grits_loc": 0.7661128122297728
+    }
+  },
+  "complex": {
+    "baseline": {
+      "count": 518,
+      "exact": 47,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.09073359073359073,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.942004526666147,
+      "grits_loc": 0.6970586354979675
+    },
+    "guard": {
+      "count": 518,
+      "exact": 47,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.09073359073359073,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.9420713633125802,
+      "grits_loc": 0.6970586354979675
+    },
+    "greedy": {
+      "count": 518,
+      "exact": 52,
+      "gained": 5,
+      "lost": 0,
+      "acc_con": 0.10038610038610038,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.9427526203407295,
+      "grits_loc": 0.6970586354979675
+    },
+    "beam": {
+      "count": 518,
+      "exact": 54,
+      "gained": 7,
+      "lost": 0,
+      "acc_con": 0.10424710424710425,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.9429241440800158,
+      "grits_loc": 0.6970586354979675
+    }
+  },
+  "near": {
+    "baseline": {
+      "count": 163,
+      "exact": 0,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0,
+      "grits_top": 1.0,
+      "grits_con": 0.9879711491387242,
+      "grits_loc": 0.7526181521435631
+    },
+    "guard": {
+      "count": 163,
+      "exact": 0,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0,
+      "grits_top": 1.0,
+      "grits_con": 0.9879675424548175,
+      "grits_loc": 0.7526181521435631
+    },
+    "greedy": {
+      "count": 163,
+      "exact": 4,
+      "gained": 4,
+      "lost": 0,
+      "acc_con": 0.024539877300613498,
+      "grits_top": 1.0,
+      "grits_con": 0.9881920492630334,
+      "grits_loc": 0.7526181521435631
+    },
+    "beam": {
+      "count": 163,
+      "exact": 5,
+      "gained": 5,
+      "lost": 0,
+      "acc_con": 0.03067484662576687,
+      "grits_top": 1.0,
+      "grits_con": 0.9882225447245911,
+      "grits_loc": 0.7526181521435631
+    }
+  }
+}
