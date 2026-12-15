@@ -1,0 +1,26 @@
+{
+  "split": "test",
+  "seed": 42,
+  "count": 1000,
+  "baseline_config_sha256": "60017eb3254f0e98c8088e1725acf23d04f1d2726dcdba4df6bfc4a685fad137",
+  "local": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "rapidocr": "3.10.0",
+    "onnxruntime": "1.31.1",
+    "threads": 3,
+    "manifest_sha256": "0c6e76dd6f3d94f0d25d7c3be6acbb09c592ee86990d62823ccc8320f44eae1f",
+    "worker_sha256": "c25434dcd0aadbb5f3709c4220962a14e091e3ca15cde0dfdec1b585e6459858",
+    "crop_sha256": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+  },
+  "policies": [
+    "baseline",
+    "confidence",
+    "context"
+  ],
+  "source_sha256": {
+    "run_cell_benchmark.py": "f8421b82f8038fecffc8e760307340fc6b004d47a8c2836e787cbb10f43b2c2f",
+    "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+    "tatr_ocr/candidate_fusion.py": "cd423577c3b1d0273e2e504ce7f9cb89d8d9ffea15bef7a5de41be2af03ad4e4"
+  }
+}

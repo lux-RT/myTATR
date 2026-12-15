@@ -1,0 +1,98 @@
+{
+  "verified_tables": 200,
+  "verified_exports": 600,
+  "previous_metrics_sha256": "0dc3b88d9c485eaccf15cb917cd3da25aeccefb5f136938da9f6a2f0e3087db5",
+  "metrics_sha256": "a2464350c72062f66a04820bd17359213e595df8806f1bf1001a88a587e591f3",
+  "content_similarity": {
+    "improved": 90,
+    "unchanged": 110
+  },
+  "transitions": [
+    {
+      "index": 1,
+      "id": "PMC5975523_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 3
+      }
+    },
+    {
+      "index": 44,
+      "id": "PMC4589122_table_1",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 48,
+      "id": "PMC5845543_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "fill": 7
+      }
+    },
+    {
+      "index": 78,
+      "id": "PMC4557588_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "separator": 2
+      }
+    },
+    {
+      "index": 95,
+      "id": "PMC3584222_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 105,
+      "id": "PMC4390241_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 138,
+      "id": "PMC3141449_table_4",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "fill": 1,
+        "spacing": 1
+      }
+    },
+    {
+      "index": 177,
+      "id": "PMC5036673_table_8",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    }
+  ],
+  "articles": 199,
+  "seed": 42,
+  "replicates": 2000,
+  "context_minus_baseline_95": {
+    "acc_con": [
+      0.01507537688442211,
+      0.07
+    ],
+    "grits_con": [
+      0.003347602068288142,
+      0.008507095324882754
+    ]
+  }
+}

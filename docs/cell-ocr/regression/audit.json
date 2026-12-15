@@ -1,0 +1,225 @@
+{
+  "verified_tables": 1000,
+  "verified_exports": 3000,
+  "previous_metrics_sha256": "96f993354090cec07b7ee7de1893d06d3422f8699a5966aad2fa3440de3b7bc1",
+  "metrics_sha256": "50dd9d3453bb0b768d709d78883aac4d3ec9213d67ff9938ea596982843f77e8",
+  "content_similarity": {
+    "improved": 437,
+    "unchanged": 547,
+    "declined": 16
+  },
+  "transitions": [
+    {
+      "index": 1,
+      "id": "PMC6002055_table_2",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 54,
+      "id": "PMC2890541_table_1",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 97,
+      "id": "PMC5731861_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "format": 2
+      }
+    },
+    {
+      "index": 116,
+      "id": "PMC4905993_table_1",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 150,
+      "id": "PMC1621074_table_1",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1,
+        "repeated": 1
+      }
+    },
+    {
+      "index": 251,
+      "id": "PMC4954800_table_15",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "decimal": 1
+      }
+    },
+    {
+      "index": 296,
+      "id": "PMC4992376_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 331,
+      "id": "PMC2900270_table_1",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 350,
+      "id": "PMC5755763_table_0",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 352,
+      "id": "PMC4409294_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 372,
+      "id": "PMC5669945_table_3",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 393,
+      "id": "PMC6072113_table_3",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 521,
+      "id": "PMC5673205_table_2",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 611,
+      "id": "PMC6182189_table_0",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "fill": 2
+      }
+    },
+    {
+      "index": 642,
+      "id": "PMC3500262_table_2",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 703,
+      "id": "PMC5174749_table_4",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 788,
+      "id": "PMC4581328_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 4
+      }
+    },
+    {
+      "index": 794,
+      "id": "PMC4747588_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 867,
+      "id": "PMC4956277_table_0",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 908,
+      "id": "PMC2701420_table_1",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    },
+    {
+      "index": 948,
+      "id": "PMC3433116_table_0",
+      "category": "complex",
+      "transition": "gained",
+      "edits": {
+        "spacing": 2
+      }
+    },
+    {
+      "index": 971,
+      "id": "PMC5716782_table_0",
+      "category": "simple",
+      "transition": "gained",
+      "edits": {
+        "spacing": 1
+      }
+    }
+  ],
+  "articles": 987,
+  "seed": 42,
+  "replicates": 2000,
+  "context_minus_baseline_95": {
+    "acc_con": [
+      0.013013013013013013,
+      0.03203283443764405
+    ],
+    "grits_con": [
+      0.003144563378554151,
+      0.005405996145509166
+    ]
+  }
+}

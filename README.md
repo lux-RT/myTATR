@@ -6,6 +6,8 @@
 
 ## 运行改进版
 
+在项目根目录运行 `.\run.bat --cell-ocr --threads 3`，启用上一版四项后处理、单元格二次识别和行列约束融合。原测试 1,000 张图中，整表全对从 103 张增至 125 张，原有 103 张全对均保留。局部改写仍可能改变比较符号、脚注等内容，JSON 保留原文和改写依据。[三组对照及复现方法](docs/cell-ocr/README.md) · [新增全对与误改案例](docs/cell-ocr/cases.md)
+
 在项目根目录运行 `.\run.bat --postprocess all`，启用合并冲突修复、跨格文字分配、文字拼接和边界修正。只想试一部分时可以运行 `.\run.bat --postprocess assignment text`。直接运行 `.\run.bat` 保留原来的识别规则。
 
 | 目的 | PowerShell 或 CMD 命令 |

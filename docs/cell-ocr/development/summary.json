@@ -1,0 +1,136 @@
+{
+  "tables": 200,
+  "lines": 13527,
+  "reviewed": 12313,
+  "changed": 293,
+  "changed_tables": 90,
+  "seconds_per_table": 1.443765425523743,
+  "comparable_tables": 166,
+  "cell_changes": {
+    "fixed": 194,
+    "spacing_fixed": 137,
+    "decimal_fixed": 11,
+    "still_wrong": 29,
+    "spacing_still_wrong": 22,
+    "repeated_fixed": 7,
+    "word_fixed": 1,
+    "fill_fixed": 28,
+    "format_fixed": 7,
+    "format_still_wrong": 6,
+    "separator_fixed": 3,
+    "repeated_still_wrong": 1
+  },
+  "decisions": {
+    "agree": 9854,
+    "spacing": 189,
+    "protect_number": 158,
+    "insufficient": 698,
+    "protect_marks": 250,
+    "weak": 524,
+    "fill": 65,
+    "protect_digits": 345,
+    "empty": 96,
+    "preserve_spacing": 95,
+    "decimal": 11,
+    "format": 16,
+    "repeated": 8,
+    "word": 1,
+    "separator": 3
+  },
+  "all": {
+    "baseline": {
+      "count": 200,
+      "exact": 24,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.12,
+      "grits_top": 0.9874043018372235,
+      "grits_con": 0.9437043592533332,
+      "grits_loc": 0.7354926585530477
+    },
+    "confidence": {
+      "count": 200,
+      "exact": 17,
+      "gained": 2,
+      "lost": 9,
+      "acc_con": 0.085,
+      "grits_top": 0.9874043018372235,
+      "grits_con": 0.9457295999230085,
+      "grits_loc": 0.7354926585530477
+    },
+    "context": {
+      "count": 200,
+      "exact": 32,
+      "gained": 8,
+      "lost": 0,
+      "acc_con": 0.16,
+      "grits_top": 0.9874043018372235,
+      "grits_con": 0.9493065121459462,
+      "grits_loc": 0.7354926585530477
+    }
+  },
+  "simple": {
+    "baseline": {
+      "count": 103,
+      "exact": 15,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.14563106796116504,
+      "grits_top": 0.9952669272498731,
+      "grits_con": 0.9440426505128292,
+      "grits_loc": 0.7633309688799456
+    },
+    "confidence": {
+      "count": 103,
+      "exact": 10,
+      "gained": 0,
+      "lost": 5,
+      "acc_con": 0.0970873786407767,
+      "grits_top": 0.9952669272498731,
+      "grits_con": 0.9460337902900909,
+      "grits_loc": 0.7633309688799456
+    },
+    "context": {
+      "count": 103,
+      "exact": 19,
+      "gained": 4,
+      "lost": 0,
+      "acc_con": 0.18446601941747573,
+      "grits_top": 0.9952669272498731,
+      "grits_con": 0.9495567478723766,
+      "grits_loc": 0.7633309688799456
+    }
+  },
+  "complex": {
+    "baseline": {
+      "count": 97,
+      "exact": 9,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.09278350515463918,
+      "grits_top": 0.9790553284609048,
+      "grits_con": 0.943345142761291,
+      "grits_loc": 0.7059323908863416
+    },
+    "confidence": {
+      "count": 97,
+      "exact": 7,
+      "gained": 2,
+      "lost": 4,
+      "acc_con": 0.07216494845360824,
+      "grits_top": 0.9790553284609048,
+      "grits_con": 0.9454065936569314,
+      "grits_loc": 0.7059323908863416
+    },
+    "context": {
+      "count": 97,
+      "exact": 13,
+      "gained": 4,
+      "lost": 0,
+      "acc_con": 0.13402061855670103,
+      "grits_top": 0.9790553284609048,
+      "grits_con": 0.9490407979209737,
+      "grits_loc": 0.7059323908863416
+    }
+  }
+}

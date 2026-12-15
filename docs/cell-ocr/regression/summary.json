@@ -1,0 +1,141 @@
+{
+  "tables": 1000,
+  "lines": 65730,
+  "reviewed": 60823,
+  "changed": 1312,
+  "changed_tables": 461,
+  "seconds_per_table": 1.3709319097083061,
+  "comparable_tables": 815,
+  "cell_changes": {
+    "fixed": 708,
+    "spacing_fixed": 530,
+    "still_wrong": 143,
+    "format_still_wrong": 18,
+    "fill_fixed": 100,
+    "spacing_still_wrong": 112,
+    "decimal_fixed": 24,
+    "fill_still_wrong": 10,
+    "format_fixed": 37,
+    "broken": 7,
+    "spacing_broken": 2,
+    "repeated_fixed": 16,
+    "format_broken": 3,
+    "repeated_still_wrong": 1,
+    "decimal_still_wrong": 2,
+    "repeated_broken": 1,
+    "fill_broken": 1,
+    "word_fixed": 1
+  },
+  "decisions": {
+    "agree": 48794,
+    "protect_marks": 1385,
+    "preserve_spacing": 595,
+    "spacing": 833,
+    "weak": 2712,
+    "insufficient": 3243,
+    "protect_number": 656,
+    "protect_digits": 1821,
+    "empty": 305,
+    "format": 91,
+    "fill": 321,
+    "decimal": 36,
+    "repeated": 28,
+    "word": 3
+  },
+  "all": {
+    "baseline": {
+      "count": 1000,
+      "exact": 103,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.103,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.943012229587524,
+      "grits_loc": 0.7303427486826977
+    },
+    "confidence": {
+      "count": 1000,
+      "exact": 93,
+      "gained": 10,
+      "lost": 20,
+      "acc_con": 0.093,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9439183055150686,
+      "grits_loc": 0.7303427486826977
+    },
+    "context": {
+      "count": 1000,
+      "exact": 125,
+      "gained": 22,
+      "lost": 0,
+      "acc_con": 0.125,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9471728252809425,
+      "grits_loc": 0.7303427486826977
+    }
+  },
+  "simple": {
+    "baseline": {
+      "count": 482,
+      "exact": 64,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.13278008298755187,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9492633857487813,
+      "grits_loc": 0.7661128122297728
+    },
+    "confidence": {
+      "count": 482,
+      "exact": 59,
+      "gained": 8,
+      "lost": 13,
+      "acc_con": 0.12240663900414937,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9499351563682814,
+      "grits_loc": 0.7661128122297728
+    },
+    "context": {
+      "count": 482,
+      "exact": 78,
+      "gained": 14,
+      "lost": 0,
+      "acc_con": 0.16182572614107885,
+      "grits_top": 0.9897483136936144,
+      "grits_con": 0.9527271379001625,
+      "grits_loc": 0.7661128122297728
+    }
+  },
+  "complex": {
+    "baseline": {
+      "count": 518,
+      "exact": 39,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.07528957528957529,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.9371955167116048,
+      "grits_loc": 0.6970586354979675
+    },
+    "confidence": {
+      "count": 518,
+      "exact": 34,
+      "gained": 2,
+      "lost": 7,
+      "acc_con": 0.06563706563706563,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.9383196141806118,
+      "grits_loc": 0.6970586354979675
+    },
+    "context": {
+      "count": 518,
+      "exact": 47,
+      "gained": 8,
+      "lost": 0,
+      "acc_con": 0.09073359073359073,
+      "grits_top": 0.9727615316988689,
+      "grits_con": 0.942004526666147,
+      "grits_loc": 0.6970586354979675
+    }
+  }
+}
