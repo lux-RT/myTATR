@@ -6,6 +6,8 @@
 
 ## 运行改进版
 
+运行 `.\run.bat --layout-refine --threads 2` 可在字符识别后拆分跨列粘连的文字，按原图间隙补空格。原 1,000 张测试图的全对数从 136 增至 139，独立验证集保持 24/200。输出目录下的 `before-layout/review.html` 可以逐格对照。详见[错误分析、四组对照与复现步骤](docs/layout-refinement/README.md)。
+
 运行 `.\run.bat --character-ocr --threads 2` 可在单元格二次识别后启用双尺度字符候选和误改保护。原 1,000 张测试图全对数从 125 增至 136，独立验证的 200 张从 23 增至 24。输出目录下的 `character-candidates/review.html` 能查看原图和改前、改后文本。小数点仍有误改风险，请优先核对数字。[四组对照、误改统计与复现方法](docs/character-ocr/README.md)
 
 在项目根目录运行 `.\run.bat --cell-ocr --threads 3`，启用上一版四项后处理、单元格二次识别和行列约束融合。原测试 1,000 张图中，整表全对从 103 张增至 125 张，原有 103 张全对均保留。局部改写仍可能改变比较符号、脚注等内容，JSON 保留原文和改写依据。[三组对照及复现方法](docs/cell-ocr/README.md) · [新增全对与误改案例](docs/cell-ocr/cases.md)

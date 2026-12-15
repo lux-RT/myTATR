@@ -1,0 +1,46 @@
+{
+  "verified_tables": 1000,
+  "verified_exports": 3000,
+  "transitions": [
+    {
+      "index": 191,
+      "id": "PMC5763297_table_2",
+      "edits": {
+        "gap": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 658,
+      "id": "PMC6174821_table_1",
+      "edits": {
+        "split": 1,
+        "gap": 1
+      },
+      "transition": "gained"
+    },
+    {
+      "index": 847,
+      "id": "PMC5002320_table_0",
+      "edits": {
+        "wrap": 1
+      },
+      "transition": "gained"
+    }
+  ],
+  "metrics_sha256": "741997ed4cfe25f6384b058aad82f6f35ec59a795bf63ce8537e031dde690ee3",
+  "previous_metrics_sha256": "d651f110624cea901982731c39918cb5fe476106c6b55e83c07cf6fcf342ce16",
+  "articles": 987,
+  "seed": 42,
+  "replicates": 2000,
+  "combined_minus_baseline_95": {
+    "acc_con": [
+      0.0,
+      0.007007007007007007
+    ],
+    "grits_con": [
+      0.0004996201962522821,
+      0.0009205001135400023
+    ]
+  }
+}

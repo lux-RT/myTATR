@@ -48,6 +48,8 @@ def build_parser():
                              "unless individual rules are specified.")
     parser.add_argument("--character-ocr", action="store_true",
                         help="Add protected character-level decoding at two scales. Implies --cell-ocr.")
+    parser.add_argument("--layout-refine", action="store_true",
+                        help="Reconcile crossing text boxes and visible gaps. Implies --character-ocr.")
     return parser
 
 
@@ -94,6 +96,7 @@ def character_pass(args, results):
     from tatr_ocr.character_fusion import refine
     from tatr_ocr.character_marks import point_candidates
     from tatr_ocr.export import html_document, write_csv
+    from tatr_ocr.layout_refinement import refine_layout
 
     manifest = args.out / "first-pass" / "manifest.json"
     samples = read_json(manifest)["samples"]
@@ -105,7 +108,8 @@ def character_pass(args, results):
                     "--manifest", str(manifest.resolve()), "--tables", str(before.resolve()),
                     "--out", str(candidates.resolve()), "--threads", str(args.threads)],
                    check=True, cwd=ROOT)
-    review = []
+    review, layout_review = [], []
+    layout = getattr(args, "layout_refine", False)
     for sample, result in zip(samples, results, strict=True):
         path = Path(sample["image"])
         filename = sample["id"] + ".json"
@@ -118,19 +122,30 @@ def character_pass(args, results):
             points = point_candidates(ImageOps.exif_transpose(raw), data["table"]["cells"])
         table = refine(data["table"], local["rows"], points)
         data["seconds"].update(character_ocr=local["seconds"], character_fusion=perf_counter()-start)
+        review.extend(changes(path, path.name, table))
+        if layout:
+            write_json(args.out / "before-layout" / filename, dict(data, table=table))
+            start = perf_counter()
+            with Image.open(path) as raw:
+                table = refine_layout(table, data["tokens"], ImageOps.exif_transpose(raw))
+            data["seconds"]["layout_refinement"] = perf_counter()-start
+            result["layout_refinement"] = table["layout_refinement"]
+            layout_review.extend(changes(path, path.name, table, layout=True))
         data["table"] = table
         write_json(args.out / (path.stem + ".json"), data)
         (args.out / (path.stem + ".html")).write_text(html_document(path.stem, table), encoding="utf-8")
         write_csv(args.out / (path.stem + ".csv"), table)
         result.update(seconds=data["seconds"], character_ocr=table["character_ocr"],
                       populated_cells=sum(bool(c["text"]) for c in table["cells"]))
-        review.extend(changes(path, path.name, table))
     write_review(candidates / "review.html", review)
+    if layout:
+        write_review(args.out / "before-layout/review.html", layout_review, layout=True)
 
 
 def main():
     parser = build_parser()
     args = parser.parse_args()
+    args.character_ocr = args.character_ocr or args.layout_refine
     args.cell_ocr = args.cell_ocr or args.character_ocr
     if not 0 < args.threshold <= 1 or not 1 <= args.threads <= 64 or not 0 < args.ocr_scale <= 4:
         parser.error("threshold must be in (0,1], threads in [1,64], OCR scale in (0,4]")
@@ -228,6 +243,8 @@ def main():
                "limitations": "Cropped-table smoke test; token assignment rate is NOT OCR accuracy or GriTS."}
     if args.character_ocr:
         summary["character_ocr"] = True
+    if args.layout_refine:
+        summary["layout_refinement"] = True
     (args.out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Outputs: {args.out.resolve()}", flush=True)
 

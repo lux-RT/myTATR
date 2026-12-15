@@ -1,0 +1,20 @@
+{
+  "verified_tables": 200,
+  "verified_exports": 600,
+  "transitions": [],
+  "metrics_sha256": "b28cd732836f404926c96c451f28a59bdf1da77a8cd1b5350c8d66871a78e983",
+  "previous_metrics_sha256": "3ba39d6879bfa865ffa67e85c53399df2162b5e82b24fb1fec5743b80d2e0164",
+  "articles": 200,
+  "seed": 42,
+  "replicates": 2000,
+  "combined_minus_baseline_95": {
+    "acc_con": [
+      0.0,
+      0.0
+    ],
+    "grits_con": [
+      0.00033462816803079876,
+      0.0013270898900948993
+    ]
+  }
+}

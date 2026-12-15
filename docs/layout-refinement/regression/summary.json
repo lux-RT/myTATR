@@ -1,0 +1,82 @@
+{
+  "all": {
+    "baseline": {
+      "count": 1000,
+      "exact": 136,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.136,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9482782573165939,
+      "grits_loc": 0.7303427486826977
+    },
+    "split": {
+      "count": 1000,
+      "exact": 136,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.136,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9484051699645556,
+      "grits_loc": 0.7303427486826977
+    },
+    "spacing": {
+      "count": 1000,
+      "exact": 138,
+      "gained": 2,
+      "lost": 0,
+      "acc_con": 0.138,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9488523281302803,
+      "grits_loc": 0.7303427486826977
+    },
+    "combined": {
+      "count": 1000,
+      "exact": 139,
+      "gained": 3,
+      "lost": 0,
+      "acc_con": 0.139,
+      "grits_top": 0.9809491606203362,
+      "grits_con": 0.9489792407782419,
+      "grits_loc": 0.7303427486826977
+    }
+  },
+  "diagnosis_before": {
+    "exact": 136,
+    "character_shortage": 567,
+    "structure": 185,
+    "unresolved": 96,
+    "whitespace": 15,
+    "redistribution_possible": 1
+  },
+  "content_similarity": {
+    "unchanged": 866,
+    "declined": 11,
+    "improved": 123
+  },
+  "cell_changes": {
+    "errors_before": 6528,
+    "errors_after": 6295,
+    "still_wrong": 118,
+    "gap/still_wrong": 113,
+    "whitespace": 683,
+    "one_token_whitespace": 611,
+    "fixed": 253,
+    "split/fixed": 49,
+    "gap/fixed": 196,
+    "split/still_wrong": 2,
+    "broken": 20,
+    "gap/broken": 20,
+    "recover/fixed": 2,
+    "wrap/fixed": 6,
+    "wrap/still_wrong": 3
+  },
+  "decisions": {
+    "gap": 442,
+    "split": 59,
+    "recover": 2,
+    "wrap": 13
+  },
+  "changed_tables": 137,
+  "seconds_per_table": 0.011769335799850523
+}

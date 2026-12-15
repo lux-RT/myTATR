@@ -1,0 +1,74 @@
+{
+  "all": {
+    "baseline": {
+      "count": 200,
+      "exact": 24,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.12,
+      "grits_top": 0.9826047455880128,
+      "grits_con": 0.9469684494792258,
+      "grits_loc": 0.7332751686611064
+    },
+    "split": {
+      "count": 200,
+      "exact": 24,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.12,
+      "grits_top": 0.9826047455880128,
+      "grits_con": 0.9469736417066401,
+      "grits_loc": 0.7332751686611064
+    },
+    "spacing": {
+      "count": 200,
+      "exact": 24,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.12,
+      "grits_top": 0.9826047455880128,
+      "grits_con": 0.947755983408426,
+      "grits_loc": 0.7332751686611064
+    },
+    "combined": {
+      "count": 200,
+      "exact": 24,
+      "gained": 0,
+      "lost": 0,
+      "acc_con": 0.12,
+      "grits_top": 0.9826047455880128,
+      "grits_con": 0.9477611756358405,
+      "grits_loc": 0.7332751686611064
+    }
+  },
+  "diagnosis_before": {
+    "structure": 43,
+    "character_shortage": 111,
+    "unresolved": 17,
+    "exact": 24,
+    "whitespace": 5
+  },
+  "content_similarity": {
+    "unchanged": 169,
+    "improved": 28,
+    "declined": 3
+  },
+  "cell_changes": {
+    "errors_before": 1277,
+    "errors_after": 1244,
+    "whitespace": 120,
+    "one_token_whitespace": 92,
+    "fixed": 33,
+    "gap/fixed": 31,
+    "still_wrong": 22,
+    "gap/still_wrong": 22,
+    "split/fixed": 2
+  },
+  "decisions": {
+    "gap": 80,
+    "split": 3,
+    "wrap": 4
+  },
+  "changed_tables": 32,
+  "seconds_per_table": 0.013840710981748999
+}

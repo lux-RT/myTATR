@@ -1,0 +1,20 @@
+{
+  "count": 200,
+  "split": "val",
+  "seed": 602,
+  "arms": [
+    "baseline",
+    "split",
+    "spacing",
+    "combined"
+  ],
+  "manifest_sha256": "506dd340d0a5195c7344cba107cf4d7cb2e677528d15ef4bc492f2bb50ae5074",
+  "baseline_config_sha256": "627aea99c0f60a99ae8a2b5a570e2dca2d42f7d785254684840bc24d15684eae",
+  "source_sha256": {
+    "run_layout_benchmark.py": "9edf7011af5d0a58c77409a2a903bb2ec20ba5425d5f74fb85fffe2567c1a115",
+    "tatr_ocr/layout_refinement.py": "a3231e8e608e617d22303d6857b903b2233e5811329b30612b1c9454da343596",
+    "tatr_ocr/text_processing.py": "5a9c77f0c5263d7eb094d6d71788e16cadee0d147e898d27a0d01e2096720b3f",
+    "tatr_ocr/cell_crop.py": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+    "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15"
+  }
+}
