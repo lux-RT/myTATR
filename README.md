@@ -8,12 +8,12 @@
 
 ## 运行
 
-在项目根目录打开 PowerShell，按需运行其中一条命令。
+在项目根目录打开 PowerShell，按需运行其中一条命令。识别自己的表格时，把单图命令中引号内的路径换成你的图片路径。
 
 | 目的 | 命令 |
 |---|---|
 | 用改进版识别自带的 10 张图 | `.\run.bat --layout-refine --threads 2` |
-| 用改进版识别自己的表格 | `.\run.bat --layout-refine --threads 2 --images "D:\tables\example.jpg"` |
+| 用改进版识别单张图 | `.\run.bat --layout-refine --threads 2 --images ".\sample_images\01_small_PMC1156949_table_0.jpg"` |
 | **用改进版评测原来的 1,000 张图** | `.\run_benchmark.bat --layout-refine --threads 2` |
 | 对比官方基线与原版 OCR | `.\run_benchmark.bat` |
 
@@ -21,7 +21,7 @@
 
 ## 首次安装
 
-推荐 Windows x64 和 Python 3.12。首次安装和下载模型需要联网。
+已有可用环境可跳过。新电脑推荐 Windows x64 和 Python 3.12，联网依次执行以下命令。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
