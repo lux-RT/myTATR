@@ -30,7 +30,6 @@ def draw_overlay(image, table, tokens, path):
 
 
 def build_parser():
-    from tatr_ocr.fusion import FEATURES
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", nargs="+", type=Path, help="One or more cropped table images")
     parser.add_argument("--image-dir", type=Path, default=ROOT / "sample_images",
@@ -41,6 +40,14 @@ def build_parser():
     parser.add_argument("--threshold", type=float, default=.5)
     parser.add_argument("--ocr-scale", type=float, default=2.0)
     parser.add_argument("--threads", type=int, default=4)
+    add_refinement_options(parser)
+    return parser
+
+
+def add_refinement_options(parser):
+    """Use the same switches for individual images and the benchmark."""
+    from tatr_ocr.fusion import FEATURES
+
     parser.add_argument("--postprocess", nargs="+", choices=(*FEATURES, "all"), default=[],
                         help="Enable individual postprocessing rules or all. Default: original pipeline.")
     parser.add_argument("--cell-ocr", action="store_true",
@@ -50,7 +57,15 @@ def build_parser():
                         help="Add protected character-level decoding at two scales. Implies --cell-ocr.")
     parser.add_argument("--layout-refine", action="store_true",
                         help="Reconcile crossing text boxes and visible gaps. Implies --character-ocr.")
-    return parser
+
+
+def resolve_refinements(args):
+    from tatr_ocr.fusion import FEATURES
+
+    args.character_ocr = args.character_ocr or args.layout_refine
+    args.cell_ocr = args.cell_ocr or args.character_ocr
+    if "all" in args.postprocess or (args.cell_ocr and not args.postprocess):
+        args.postprocess = list(FEATURES)
 
 
 def second_pass(args, images, results):
@@ -145,8 +160,7 @@ def character_pass(args, results):
 def main():
     parser = build_parser()
     args = parser.parse_args()
-    args.character_ocr = args.character_ocr or args.layout_refine
-    args.cell_ocr = args.cell_ocr or args.character_ocr
+    resolve_refinements(args)
     if not 0 < args.threshold <= 1 or not 1 <= args.threads <= 64 or not 0 < args.ocr_scale <= 4:
         parser.error("threshold must be in (0,1], threads in [1,64], OCR scale in (0,4]")
     try:
@@ -176,9 +190,8 @@ def main():
     import torch
     from PIL import Image, ImageOps
     from transformers import AutoImageProcessor, TableTransformerForObjectDetection
-    from tatr_ocr.fusion import FEATURES, fuse
-    all_rules = "all" in args.postprocess or (args.cell_ocr and not args.postprocess)
-    features = FEATURES if all_rules else args.postprocess
+    from tatr_ocr.fusion import fuse
+    features = args.postprocess
     from tatr_ocr.export import html_document, write_csv
 
     torch.set_num_threads(args.threads)

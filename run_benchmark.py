@@ -1,4 +1,4 @@
-"""Reproducible paired PubTables-1M benchmark; every stage is resumable."""
+"""Evaluate PubTables-1M with the original pair or one enhanced OCR pipeline."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, FIRST_COMPLETED, wait
 from copy import deepcopy
@@ -16,6 +16,7 @@ from time import perf_counter, sleep
 ROOT=Path(__file__).resolve().parent
 DEFAULT_DATA=ROOT.parent/'PubTables-1M复现/datasets/PubTables-1M-structure'
 DEFAULT_OUT=ROOT/'outputs/benchmark-1000-seed42'
+WORDS_SHA256='dbab74fa5fe5354cca229533efe7e374b58dfb3b352c07efcd84bb69169232f9'
 
 
 def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8-sig'))
@@ -125,7 +126,7 @@ def stage_config(args, stage, extra):
 def words(args):
     manifest=verify_manifest(args.out)
     archive=args.data/'PubTables-1M-Structure_Table_Words.tar.gz'
-    expected='dbab74fa5fe5354cca229533efe7e374b58dfb3b352c07efcd84bb69169232f9'
+    expected=WORDS_SHA256
     if not archive.is_file() or archive.stat().st_size!=4174842415:raise ValueError('Official words archive is incomplete')
     emit('Verifying official word archive SHA-256...')
     if sha(archive)!=expected:raise ValueError('Official words archive SHA-256 mismatch')
@@ -460,7 +461,10 @@ def study(args):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    from run_table_ocr import add_refinement_options, resolve_refinements
+    parser=argparse.ArgumentParser(description=__doc__, epilog=(
+        'Run run_benchmark.bat for the original pair, or run_benchmark.bat '
+        '--layout-refine --threads 2 for the full OCR pipeline.'))
     parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate'])
     parser.add_argument('--split',choices=['val','test'],help='Dataset for prepare (test) or study (val)')
     parser.add_argument('--current-only',action='store_true',help='Only run the OCR pipeline structure pass in predict')
@@ -471,8 +475,20 @@ def main():
     parser.add_argument('--seed',type=int,default=42)
     parser.add_argument('--threads',type=int,default=3)
     parser.add_argument('--workers',type=int,default=2)
+    add_refinement_options(parser)
+    parser.add_argument('--reuse-cache',type=Path,nargs='+',metavar='DIR',
+                        help='For enhanced runs only, replay frozen raw predictions, then cell and character '
+                             'candidate directories as needed. By default run inference from images.')
     parser.add_argument('--wait-for-inputs',action='store_true',help='Evaluate completed images while remaining OCR/predictions are still running')
     args=parser.parse_args()
+    resolve_refinements(args)
+    if args.postprocess:
+        if args.stage!='all' or args.results or args.wait_for_inputs:
+            parser.error('OCR enhancements use all with --out, without --results or --wait-for-inputs')
+        if args.reuse_cache and len(args.reuse_cache)!=1+args.cell_ocr+args.character_ocr:
+            parser.error('Supply one raw cache followed by one candidate directory per enabled OCR pass')
+    elif args.reuse_cache:
+        parser.error('--reuse-cache requires an OCR enhancement such as --layout-refine')
     if not 1<=args.threads<=64 or not 1<=args.workers<=16:parser.error('Invalid worker/thread count')
     if args.split and args.stage not in ('prepare','study'):
         parser.error('--split is for prepare or study; other stages use the frozen manifest')
@@ -494,6 +510,10 @@ def main():
             parser.error('Keep predictions (--out) and reports (--results) in separate directories')
         if args.stage=='ablate' and not (args.out/'manifest.json').is_file():
             parser.error(f'Missing cache manifest.json in {args.out}')
+    if args.postprocess:
+        from tatr_ocr.enhanced_benchmark import run_enhanced
+        args.current_only=True
+        return run_enhanced(args)
     if args.stage!='ablate':
         args.out.mkdir(parents=True,exist_ok=True)
     (run_all if args.stage=='all' else globals()[args.stage])(args)
