@@ -1,0 +1,9 @@
+{
+  "stage": "scoring",
+  "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+  "sources": {
+    "final_evaluation": "f6f27b600c76e932b5186660f22b498443265972e2569e0c4a499d6b8633b127",
+    "final_results": "9204037b9ba63c9dbadfcc27a75f3a187f4e87c7198cd783a5098102acbc1e2f",
+    "final_examples": "ca3be9c774ad75173037694b3e5b611786f6d1ebeacbfe0a54ece0ecb69cd35d"
+  }
+}

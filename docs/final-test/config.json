@@ -1,0 +1,102 @@
+{
+  "stage": "final",
+  "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+  "split": "test",
+  "count": 5000,
+  "seed": 20261216,
+  "threads": 2,
+  "workers": 3,
+  "postprocess": [
+    "boundary",
+    "text",
+    "assignment",
+    "conflict"
+  ],
+  "cell_ocr": true,
+  "character_ocr": true,
+  "layout_refine": true,
+  "source_sha256": {
+    "run_benchmark.py": "91164c003b4957cca3ac7f0cb3adfd5ff900fd041c3af457c78b3f91dd166293",
+    "run_table_ocr.py": "81ebf869a48f4baa49f48ac5c5cbb6806a1670a8b30da5afb18493a9f3225998",
+    "ocr_worker.py": "15a388876f7171828bf2cc70aa75b2c6a4554b172c091796250d5218fe683379",
+    "cell_ocr.py": "c25434dcd0aadbb5f3709c4220962a14e091e3ca15cde0dfdec1b585e6459858",
+    "character_ocr.py": "75358347db790207c0d726cab69eb81a84b96f30d77a1dbd7ed35e5e23d00053",
+    "tatr_ocr/validation.py": "0ab3b87764ded0c51a2d0d23c067d41666b9b5d0e9a498064794df84e4f68283",
+    "tatr_ocr/benchmark.py": "b059cc99e723ac6afb39dc2e63d5ee80bfb030783a1c795515887644ed22a9e6",
+    "tatr_ocr/cell_metrics.py": "3850076cd5846d1bac32516da3bd42db8ab93868172d00ff7bbd1f4729a7fa78",
+    "tatr_ocr/enhanced_benchmark.py": "e00f7a6ebb0d6f35c139a22f31995dd38b547ac3903c6e45793b35429c9328df",
+    "tatr_ocr/ocr_adapter.py": "a1dfef7cd8df0b7d08cc584833b7ef5e733af5a31a4eb2960fe089f1444465c3",
+    "tatr_ocr/fusion.py": "5d2972ec862cad0387c8d38dba28fef8710080990aa05ef07008be630f6d9d88",
+    "tatr_ocr/boundary.py": "2f06eefdac0222102775b0414b482efd1f86602c5fc4b3674cae2bf7a49545b3",
+    "tatr_ocr/assignment.py": "c0f9bcec90f62dc72826c9ada75538809846ff1e81ff90c8bb313f615371ef54",
+    "tatr_ocr/text_processing.py": "5a9c77f0c5263d7eb094d6d71788e16cadee0d147e898d27a0d01e2096720b3f",
+    "tatr_ocr/conflict.py": "9c5bf0d8214c66f26e07b5d9cc5b19d45d36f9c1ce1c38ba49cc20a1a7bf6e56",
+    "tatr_ocr/cell_crop.py": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+    "tatr_ocr/candidate_fusion.py": "cd423577c3b1d0273e2e504ce7f9cb89d8d9ffea15bef7a5de41be2af03ad4e4",
+    "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+    "tatr_ocr/character_ctc.py": "caf6b8d026c568adf8f68e07d238c1459cbfbdbdd94d567579297653a61897a9",
+    "tatr_ocr/character_fusion.py": "12468635c94fc883b3cb780751553d7172abb67bebe61ab6e9d0f7b6e1cf3c76",
+    "tatr_ocr/character_marks.py": "843cdc6c04f13725e88efed89bcb0cd1f8a9b212c3540205095b7c29e307f107",
+    "tatr_ocr/multiscale.py": "3af13324a474ca4f3c7e2b567fb6c1fd24ae992f54c04e1e8090d3b6e30b7908",
+    "tatr_ocr/layout_refinement.py": "a3231e8e608e617d22303d6857b903b2233e5811329b30612b1c9454da343596"
+  },
+  "predict": {
+    "stage": "predict",
+    "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+    "model_id": "microsoft/table-transformer-structure-recognition",
+    "model_revision": "f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343",
+    "files": {
+      "config.json": "cc00bc06445308c84b9be145174a0eadc6b44523d721d910e94efaf52436096e",
+      "model.safetensors": "6a3494f8d341fc16700d0dfd7e321d3c7344e5496ba5d7b4b0dd3e95e89d1506",
+      "preprocessor_config.json": "ea8e4375cbaff4fdafe42b22590e72ff7eb89b6d235f59cdeb746d5de7987f3e"
+    },
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.1",
+    "pillow": "11.3.0",
+    "threads": 2,
+    "threshold": 0.5,
+    "source_sha256": "91164c003b4957cca3ac7f0cb3adfd5ff900fd041c3af457c78b3f91dd166293",
+    "current_only": true,
+    "official_resize": "PIL.Image.resize(round(width*1000/max_edge), round(height*1000/max_edge)); default resample",
+    "current_resize": "existing local AutoImageProcessor settings"
+  },
+  "ocr": {
+    "stage": "ocr",
+    "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+    "worker_sha256": "15a388876f7171828bf2cc70aa75b2c6a4554b172c091796250d5218fe683379",
+    "adapter_sha256": "a1dfef7cd8df0b7d08cc584833b7ef5e733af5a31a4eb2960fe089f1444465c3",
+    "scale": 2.0,
+    "threads": 2,
+    "models": {
+      "PP-OCRv6_det_small.onnx": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+      "PP-OCRv6_rec_small.onnx": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+    },
+    "source_sha256": "91164c003b4957cca3ac7f0cb3adfd5ff900fd041c3af457c78b3f91dd166293"
+  },
+  "cell": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "rapidocr": "3.10.0",
+    "onnxruntime": "1.31.1",
+    "threads": 2,
+    "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+    "worker_sha256": "c25434dcd0aadbb5f3709c4220962a14e091e3ca15cde0dfdec1b585e6459858",
+    "crop_sha256": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+  },
+  "character": {
+    "model": "PP-OCRv6_rec_small.onnx",
+    "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+    "threads": 2,
+    "budget": 16,
+    "manifest_sha256": "623c43769819f3e1267f554f14691d14794a508b1dfa55bfbdff7d354d33d45d",
+    "onnxruntime": "1.31.1",
+    "pillow": "13.0.0",
+    "source_sha256": {
+      "character_ocr.py": "75358347db790207c0d726cab69eb81a84b96f30d77a1dbd7ed35e5e23d00053",
+      "tatr_ocr/cell_crop.py": "5217f23e88b443ed63a14561c5b10cd3a56c3bb6f58e26e8ef635ae1570c1cd4",
+      "tatr_ocr/context_consistency.py": "bec1cce2074d22f899b18c6cc2e81cd98e7e751193a8069f1c30884d2c24fc15",
+      "tatr_ocr/character_ctc.py": "caf6b8d026c568adf8f68e07d238c1459cbfbdbdd94d567579297653a61897a9",
+      "tatr_ocr/multiscale.py": "3af13324a474ca4f3c7e2b567fb6c1fd24ae992f54c04e1e8090d3b6e30b7908"
+    }
+  }
+}

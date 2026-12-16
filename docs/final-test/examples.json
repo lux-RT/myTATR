@@ -1,0 +1,42 @@
+[
+  {
+    "example": "简单表整表修对",
+    "id": "PMC4671609_table_1",
+    "index": 11
+  },
+  {
+    "example": "复杂表整表修对",
+    "id": "PMC6186480_table_4",
+    "index": 19
+  },
+  {
+    "example": "简单表部分修对",
+    "id": "PMC5688640_table_4",
+    "index": 3
+  },
+  {
+    "example": "复杂表部分修对",
+    "id": "PMC4548236_table_0",
+    "index": 13
+  },
+  {
+    "example": "匹配数下降",
+    "id": "PMC6164694_table_0",
+    "index": 611
+  },
+  {
+    "example": "修对与误改并存",
+    "id": "PMC6028487_table_0",
+    "index": 59
+  },
+  {
+    "example": "结构仍有差异",
+    "id": "PMC4667884_table_4",
+    "index": 44
+  },
+  {
+    "example": "结构一致但内容有误",
+    "id": "PMC1945034_table_0",
+    "index": 2
+  }
+]

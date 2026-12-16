@@ -1,13 +1,16 @@
 from contextlib import redirect_stderr
 import csv
 import io
+from statistics import mean, median
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
 import run_benchmark as runner
 from tatr_ocr.final_examples import differences, select_examples
-from tatr_ocr.final_results import intervals
+from tatr_ocr.final_results import intervals, MODES, STAGES, GROUPS
+from tatr_ocr.benchmark import METRICS
+from tatr_ocr.cell_metrics import rates
 from tatr_ocr.fusion import FEATURES
 from tatr_ocr.validation import article, final_test_sample
 
@@ -85,3 +88,47 @@ class HeldOutTest(TestCase):
                                "cell_scores": {"reference_cells": 20, "cell_match": 1.}}}
         first, second = record("one", 1), record("two", 10)
         self.assertEqual(select_examples([first, second]), [("简单表整表修对", first)])
+
+
+class PublishedFinalTest(TestCase):
+    def test_per_table_results_reproduce_count_metrics_and_times(self):
+        folder = runner.ROOT / "docs/final-test"
+        summary = runner.read_json(folder / "summary.json")
+        for filename, digest in summary["sha256"].items():
+            self.assertEqual(runner.sha(folder / filename), digest)
+        manifest = runner.read_json(folder / "manifest.json")
+        with (folder / "metrics.csv").open(encoding="utf-8-sig", newline="") as stream:
+            records = list(csv.DictReader(stream))
+        self.assertEqual([(int(r["index"]), r["id"]) for r in records],
+                         [(s["index"], s["id"]) for s in manifest["samples"]])
+        for r in records:
+            self.assertEqual(r["original_reference_cells"], r["latest_reference_cells"])
+            self.assertEqual(int(r["latest_matched_cells"]) - int(r["original_matched_cells"]),
+                             int(r["fixed"]) - int(r["broken"]))
+            shared = float(r["structure_seconds"]) + float(r["ocr_seconds"])
+            self.assertAlmostEqual(float(r["original_seconds"]), shared + float(r["original_fusion_seconds"]))
+            self.assertAlmostEqual(float(r["latest_seconds"]), sum(
+                float(r[k + "_seconds"]) for k in STAGES if k != "original_fusion"))
+        for group in GROUPS:
+            rows = [r for r in records if group == "all" or r["category"] == group]
+            delta = summary["paired"][group]
+            gold = sum(int(r["original_reference_cells"]) for r in rows)
+            for key in ("fixed", "broken"):
+                self.assertEqual(sum(int(r[key]) for r in rows), delta[key])
+            self.assertAlmostEqual(100*(delta["fixed"]-delta["broken"])/gold, delta["delta_pp"]["cell_match"])
+            for mode in MODES:
+                result = summary[mode][group]
+                self.assertEqual(len(rows), result["num_tables"])
+                self.assertEqual(sum(bool(r[mode + "_error"]) for r in rows), result["failures"])
+                matched = sum(int(r[mode + "_matched_cells"]) for r in rows)
+                predicted = sum(int(r[mode + "_predicted_cells"]) for r in rows)
+                for k, value in rates(matched, gold, predicted).items():
+                    self.assertEqual(result[k], value)
+                for metric in METRICS:
+                    self.assertAlmostEqual(mean(float(r[mode+"_"+metric]) for r in rows), result[metric], places=11)
+                times = [float(r[mode + "_seconds"]) for r in rows]
+                self.assertAlmostEqual(mean(times), result["seconds"]["mean"])
+                self.assertAlmostEqual(median(times), result["seconds"]["median"])
+        cases = runner.read_json(folder / "examples.json")
+        self.assertEqual(len({s["id"] for s in cases}), len(cases))
+        self.assertTrue(all(records[s["index"]-1]["id"] == s["id"] for s in cases))
