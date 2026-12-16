@@ -1,0 +1,10 @@
+{
+  "description": "Earlier inference and smoke-test images outside the archived manifests. Exclude the full source papers.",
+  "samples": [
+    {"id": "PMC1064078_table_0"},
+    {"id": "PMC1064082_table_1"},
+    {"id": "PMC1064879_table_0"},
+    {"id": "PMC1262774_table_0"},
+    {"id": "PMC506787_table_0"}
+  ]
+}

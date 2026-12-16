@@ -52,9 +52,10 @@
 | 复用历史千图缓存做九项消融 | `.\run_benchmark.bat cell-ablate --out outputs/cell-ablation-1000-seed42` |
 | 用当前版评测原测试集 1,000 张 | `.\run_benchmark.bat --layout-refine --threads 2` |
 | 复现独立验证集 1,000 张 | `.\run_benchmark.bat validation --threads 2 --workers 3` |
+| 原版与最新版配对测试 5,000 张 | `.\run_benchmark.bat final-test --out outputs/final-test-5000-seed20261216` |
 | 对比官方基线与原版 OCR | `.\run_benchmark.bat` |
 
-报告保存在 `outputs/` 下本次运行目录的 `测试结果.html`。本地缓存不随仓库分发，[首次生成缓存的方法](docs/cell-ablation/README.md#运行)见实验说明。
+在 `outputs/` 下的本次运行目录打开 `测试结果.html`。[5000 张测试说明](docs/final-test/README.md)包含抽样、计时和案例查看方法。本地缓存不随仓库分发，消融实验可[首次生成缓存](docs/cell-ablation/README.md#运行)。
 
 ## 首次安装
 

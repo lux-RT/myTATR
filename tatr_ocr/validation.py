@@ -26,7 +26,7 @@ def choose_unseen(ids, excluded, count, seed):
     raise ValueError("Insufficient unseen articles for this validation sample")
 
 
-def validation_sample(ids, count, seed):
+def _unseen_sample(ids, count, seed, *, final_test):
     sources = ["docs/benchmark-1000/manifest.json", "docs/postprocessing/validation/manifest.json",
                "docs/layout-refinement/holdout/metrics.csv", "sample_images/manifest.json"]
     prior = [s["id"] for path in sources[:2] for s in read_json(ROOT / path)["samples"]]
@@ -34,10 +34,23 @@ def validation_sample(ids, count, seed):
         # Only table IDs are used. Exclude every article from the previous holdout.
         prior.extend({row["id"] for row in csv.DictReader(stream)})
     prior.extend(Path(s["source_file"]).stem for s in read_json(ROOT / sources[3])["samples"])
+    if final_test:
+        sources.extend(["docs/cell-ablation/validation-manifest.json", "docs/final-test/early-samples.json"])
+        for path in sources[4:]:
+            prior.extend(s["id"] for s in read_json(ROOT / path)["samples"])
     excluded = set(map(article, prior))
     chosen = choose_unseen(ids, excluded, count, seed)
+    split = "test" if final_test else "val"
     return chosen, {
-        "sampling": "Shuffle sorted val IDs with random.Random(seed), take first unseen table per article",
+        "sampling": f"Shuffle sorted {split} IDs with random.Random(seed), take first unseen table per article",
         "excluded_articles": len(excluded), "excluded_sources": {p: sha(ROOT / p) for p in sources},
         "overlap_articles": len(set(map(article, chosen)) & excluded),
     }
+
+
+def validation_sample(ids, count, seed):
+    return _unseen_sample(ids, count, seed, final_test=False)
+
+
+def final_test_sample(ids, count, seed):
+    return _unseen_sample(ids, count, seed, final_test=True)

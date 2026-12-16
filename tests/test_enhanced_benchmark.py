@@ -168,6 +168,62 @@ class EnhancedRun(unittest.TestCase):
             indices.extend(range(start, start+count))
         self.assertEqual(sorted(indices), list(range(1, 12)))
 
+    def test_final_pair_keeps_failed_table_and_exports_real_cell_differences(self):
+        from tatr_ocr import final_benchmark as run, final_evaluation as evaluation
+        from tatr_ocr.final_results import validate
+
+        def prepare(args):
+            write_json(self.out / "manifest.json", {"samples": self.samples, "count": 2, "split": "test",
+                                                     "seed": args.seed, "overlap_articles": 0})
+
+        def predict(command, **kwargs):
+            self.assertIn("--current-only", command)
+            self.predict(SimpleNamespace(out=self.out, current_only=True, threads=2))
+            for sample in self.samples:
+                path = self.out / "predictions" / (sample["id"] + ".json")
+                data = read_json(path)
+                data["current"]["seconds"] = 0.25
+                write_json(path, data)
+
+        def candidates(stage, manifest, tables, dest, args, size):
+            self.assertEqual(size, 1)
+            self.worker(stage, manifest, tables, dest, args.threads)
+            path = dest / "a.json"
+            data = dict(read_json(path), seconds=1.)
+            write_json(path, data)
+
+        def ocr(args):
+            self.ocr(args)
+            for sample in self.samples:
+                path = self.out / "ocr" / (sample["id"] + ".json")
+                write_json(path, dict(read_json(path), seconds=.75))
+
+        args = ["run_benchmark.py", "final-test", "--count", "2", "--out", str(self.out)]
+        with patch("sys.argv", args), patch.multiple(run, prepare=prepare, ocr=ocr, words=self.words), \
+                patch.object(run.subprocess, "run", side_effect=predict), \
+                patch.multiple(evaluation, ProcessPoolExecutor=ThreadPoolExecutor, validation_candidates=candidates):
+            runner.main()
+            with self.assertRaisesRegex(ValueError, "already complete"):
+                runner.main()
+        summary = read_json(self.out / "summary.json")
+        for key in ("original", "latest"):
+            scores = summary[key]["all"]
+            self.assertEqual((scores["matched_cells"], scores["reference_cells"], scores["failures"]), (2, 4, 1))
+            self.assertEqual((scores["cell_match"], scores["acc_con"]), (.5, .5))
+        self.assertEqual(summary["paired"]["all"]["cell_ci95"]["delta_pp"], [0., 0.])
+        self.assertTrue((self.out / "cases/b/index.html").exists())
+        self.assertTrue((self.out / "cases/b/differences.csv").exists())
+        self.assertIn("50.00%", (self.out / "测试结果.html").read_text(encoding="utf-8"))
+        rows = [read_json(self.out / "records" / (s["id"] + ".json")) for s in self.samples]
+        self.assertAlmostEqual(rows[0]["original"]["seconds"], 1+rows[0]["seconds"]["original_fusion"])
+        self.assertGreaterEqual(rows[0]["latest"]["seconds"], 3.)
+        manifest = read_json(self.out / "manifest.json")
+        with self.assertRaisesRegex(ValueError, "manifest order"):
+            validate(rows[::-1], manifest)
+        rows[0]["latest"]["cell_scores"]["reference_cells"] += 1
+        with self.assertRaisesRegex(ValueError, "Unpaired"):
+            validate(rows, manifest)
+
     def test_full_run_and_replay_score_every_table_without_old_scores(self):
         with patch.multiple(enhanced, words=self.words, predict=self.predict, ocr=self.ocr,
                             run_candidate_worker=self.worker):

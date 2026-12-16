@@ -92,6 +92,10 @@ def prepare(args):
         from tatr_ocr.validation import validation_sample
         if split!='val':raise ValueError('Validation must use the val split')
         chosen,selection=validation_sample(ids,args.count,args.seed)
+    elif getattr(args,'stage',None)=='final-test':
+        from tatr_ocr.validation import final_test_sample
+        if split!='test':raise ValueError('Final evaluation requires the test split')
+        chosen,selection=final_test_sample(ids,args.count,args.seed)
     else:
         chosen=sample_ids(ids,args.count,args.seed)
     image_dir=selected_images(args.data,args.out,split,chosen)
@@ -262,7 +266,7 @@ def ocr(args):
         done=len(list(output.glob('*.json')))
         emit(f'OCR outputs {done}/{manifest["count"]}')
     subsets=[pending[offset:offset+25] for offset in range(0,len(pending),25)]
-    if getattr(args,"stage",None)=="validation" and args.workers>1:
+    if getattr(args,"stage",None) in ("validation","final-test") and args.workers>1:
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             list(pool.map(process,subsets))
     else:
@@ -502,40 +506,48 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__, epilog=(
         'Run run_benchmark.bat for the original pair or add --layout-refine --threads 2 '
         'for the latest OCR pipeline. Use cell-ablate for nine paired contrasts or validation '
-        'for an article-disjoint comparison with the original OCR pipeline.'))
-    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate','cell-ablate','validation'])
+        'for an article-disjoint comparison with the original OCR pipeline. '
+        'Use final-test for 5000 new test articles and both pipelines.'))
+    parser.add_argument('stage',choices=['prepare','words','predict','ocr','evaluate','report','render','all','study','ablate','cell-ablate','validation','final-test'])
     parser.add_argument('--split',choices=['val','test'],help='Dataset for prepare (test) or study (val)')
     parser.add_argument('--current-only',action='store_true',help='Only run the OCR pipeline structure pass in predict')
     parser.add_argument('--results',type=Path,help='Separate directory for postprocessing comparisons')
     parser.add_argument('--data',type=Path,default=DEFAULT_DATA)
     parser.add_argument('--out',type=Path,help='Output directory; all defaults to a new timestamped run')
-    parser.add_argument('--count',type=int,default=1000)
+    parser.add_argument('--count',type=int)
     parser.add_argument('--seed',type=int)
-    parser.add_argument('--threads',type=int,default=3)
-    parser.add_argument('--workers',type=int,default=2)
+    parser.add_argument('--threads',type=int)
+    parser.add_argument('--workers',type=int)
     add_refinement_options(parser)
     parser.add_argument('--reuse-cache',type=Path,nargs='+',metavar='DIR',
                         help='For enhanced runs only, replay frozen raw predictions, then cell and character '
                              'candidate directories as needed. By default run inference from images.')
     parser.add_argument('--wait-for-inputs',action='store_true',help='Evaluate completed images while remaining OCR/predictions are still running')
     args=parser.parse_args()
-    if args.seed is None:args.seed=20261215 if args.stage=='validation' else 42
+    final=args.stage=='final-test'
+    if args.count is None:args.count=5000 if final else 1000
+    if args.seed is None:args.seed={'validation':20261215,'final-test':20261216}.get(args.stage,42)
+    if args.threads is None:args.threads=2 if final else 3
+    if args.workers is None:args.workers=3 if final else 2
     if not 1<=args.threads<=64 or not 1<=args.workers<=16:parser.error('Invalid worker/thread count')
-    if args.stage in ('cell-ablate','validation'):
+    if args.stage in ('cell-ablate','validation','final-test'):
         if (args.postprocess or args.cell_ocr or args.character_ocr or args.layout_refine or args.split
                 or args.current_only or args.wait_for_inputs or args.results):
-            parser.error('cell-ablate and validation use fixed pipelines. Use --out for results.')
+            parser.error('cell-ablate, validation and final-test use fixed pipelines. Use --out for results.')
         if args.reuse_cache and (args.stage!='cell-ablate' or len(args.reuse_cache)!=3):
-            parser.error('cell-ablate takes --reuse-cache RAW CELLS CHARACTERS. validation uses fresh inputs.')
+            parser.error('cell-ablate takes --reuse-cache RAW CELLS CHARACTERS. validation and final-test use fresh inputs.')
         stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
         args.out=(args.out or ROOT/'outputs'/f'{args.stage}-{stamp}').resolve()
         if args.stage=='cell-ablate':
             from tatr_ocr.cell_ablation import run_ablation
             return run_ablation(args)
-        from tatr_ocr.enhanced_benchmark import run_enhanced
         args.current_only=args.layout_refine=True
-        args.split='val'
+        args.split='test' if final else 'val'
         resolve_refinements(args)
+        if final:
+            from tatr_ocr.final_benchmark import run_final
+            return run_final(args)
+        from tatr_ocr.enhanced_benchmark import run_enhanced
         return run_enhanced(args)
     resolve_refinements(args)
     if args.postprocess:
