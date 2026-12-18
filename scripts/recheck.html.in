@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原图 OCR 复识与纠错实验</title>
+<style>
+:root{--fg:#162e45;--muted:#4b6276;--line:#d7e1e6;--teal:#006b5f;--rust:#a63c21;--navy:#0c3549}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#f7f9fa}
+main{width:min(94%,1180px);margin:0 auto 5em}
+header{background:var(--navy);color:white;padding:28px max(3%,calc(50% - 590px)) 34px}
+header div{font-size:14px;color:#a7e8de;letter-spacing:.055em}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.6vw,36px);line-height:1.36;margin:.35em 0}header p{color:#d3e2ea}
+h2{font-size:21px;line-height:1.4}
+.bar,.filters,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{margin:24px 0 12px}.bar p,.count{margin-left:auto;color:var(--muted);font-size:14px}
+.wrap{border:1px solid var(--line);overflow:auto;border-radius:8px;background:white}
+table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap}
+caption{position:absolute;left:-9999px}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line)}
+th{font-size:14px;background:#e7eef2;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:none}
+#scores td:nth-child(2){font-weight:700}
+#scores tbody tr{cursor:pointer}
+#scores tbody tr:hover td,#cases tbody tr:hover td{background:#f2f8f9}
+#scores tr.pick td{background:#e4f4f2}
+#scores tr.pick td:first-child{box-shadow:inset 4px 0 var(--teal)}
+meter{width:76px;height:10px;vertical-align:middle;margin-left:10px;accent-color:#007871}
+meter::-webkit-meter-bar{background:#d9e4e7;border:0}
+meter::-webkit-meter-optimum-value{background:#007871}
+button,select,input{font:inherit;padding:5px 10px;border-radius:5px;border:1px solid #a9bbc4;background:white;color:var(--fg)}
+button,select{cursor:pointer}button:disabled{cursor:auto;color:#718594}
+:focus-visible{outline:3px solid #1180b9;outline-offset:2px}
+#scores button{background:none;text-align:left;border:0;padding:0;font-weight:600}
+#scores button b{display:inline-block;min-width:1.6em;color:var(--teal)}
+.up{color:var(--teal)}.down{color:var(--rust)}
+.note,details,#detail,#summary{font-size:14px;color:var(--muted);margin:9px 0}
+summary{cursor:pointer;color:var(--teal)}details p{margin:.45em 0}
+#detail{font-size:15px;color:var(--fg)}
+.filters{margin:16px 0 10px}
+input{max-width:210px}
+#cases{font-size:14px}#cases td{padding:9px 13px}
+footer{margin-top:14px;justify-content:flex-end}footer p{margin-right:auto;font-size:13px;color:var(--muted)}
+.narrow{display:none}
+@media(max-width:750px){
+body{font-size:14px}main{width:94%}header{padding:19px 3% 24px}
+.bar p,.count{margin-left:0}.bar{margin:20px 0 10px}
+#scores th:first-child,#scores td:first-child{position:sticky;left:0;min-width:124px;max-width:135px;white-space:normal;box-shadow:1px 0 var(--line);background:white}
+#scores th:first-child{background:#e7eef2}
+#scores button{display:flex}th,td,#cases td{padding:9px 8px}
+meter,.wide{display:none}.narrow{display:inline}
+footer p{width:100%}
+}
+</style>
+<header>
+<div>PubTables-1M　/　1,000 篇论文　/　PP-OCRv6 Small</div>
+<h1 id="headline"></h1>
+<p id="intro"></p>
+</header>
+<main>
+<div class="bar"><h2>整表全对率对照</h2><p>七组首轮输入与模型相同，所有变化均与 A 组比较。</p></div>
+<div class="wrap">
+<table id="scores">
+<caption>七组的整表全对率、单元格匹配率与首轮文字完整率</caption>
+<thead><tr><th>方案</th><th>整表全对率</th><th>新增 / 失去</th><th>净增</th><th>变化的 95% 区间</th><th>首轮完整率</th><th>单元格匹配率</th></tr></thead>
+<tbody></tbody></table>
+</div>
+<p class="note">新增、失去和净增的单位为张，区间的单位为百分点。<span class="wide">条形从 0 开始，终点为 100%。</span><span class="narrow">左右滑动可查看其余列。</span>选择任一行查看逐表得失。</p>
+<p id="summary"></p>
+<details><summary>查看评测规则与组合选择方法</summary>
+<p>最终整表全对按 AccCon 统计，要求展开合并格后整张表的文字与标注一致，保留空格和换行。单元格匹配要求文字和行列跨度完全相同，分母为 62,940 个非空标注格。首轮按标注格给原始 OCR 框分组，逐格比较非空白字符。</p>
+<p>B 到 F 各自只在 A 上增加一项。G 纳入整表净增为正的项目，持平时仅纳入匹配格数净增的项目。选择与评测来自同一批表，G 的区间以所选方案为固定条件。另将样本分成五份，依次用其他四份挑选组合，统计留出一份的结果。</p>
+<p>变化区间按论文配对重采样 20,000 次得到。五项单独改动各检验整表与单元格两个指标，统一做 Holm 校正。G 与分组选取组合的结果仅供观察。</p>
+</details>
+<section>
+<div class="bar"><h2>逐表对照</h2><select id="method" aria-label="选择方案"></select></div>
+<p id="detail"></p>
+<div class="filters">
+<select id="filter" aria-label="筛选表格">
+<option value="all">全部表格</option><option value="gain">新增整表全对</option><option value="loss">失去整表全对</option>
+<option value="up">匹配格增加</option><option value="down">匹配格减少</option>
+<option value="one">只差一格</option><option value="raw">首轮完整但最终未全对</option>
+<option value="recover">首轮未完整但最终全对</option>
+</select>
+<select id="order" aria-label="排序方式"><option value="index">按验证集序号</option><option value="best">匹配净增最多在前</option><option value="worst">匹配净减最多在前</option></select>
+<input id="search" type="search" aria-label="序号或论文编号" placeholder="输入序号或论文编号">
+<span id="count" aria-live="polite" class="count"></span></div>
+<div class="wrap">
+<table id="cases"><caption>当前方案与原图基准的逐表比较</caption>
+<thead><tr><th>序号</th><th>表格编号</th><th>整表全对</th><th>剩余错格</th><th>首轮完整</th><th>匹配格 / 总格</th><th>修对</th><th>改错</th><th>双尺度复识格</th></tr></thead>
+<tbody></tbody></table></div>
+<footer><p>箭头从 A 组指向所选方案。预测与标注的格子划分不一致时，剩余错格记为“结构不同”。</p>
+<button id="back">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+</section>
+</main>
+<script>
+const [report,data]=/*RESULTS*/;
+const $=id=>document.getElementById(id);
+const arms=report.arms,labels={A:"原图基准",B:"单元格补读",C:"解除 16 格上限",D:"横线与数学符号",E:"微小符号像素检测",F:"多候选排序",G:"组合方案"};
+const mark=n=>n>0?"up":n<0?"down":"";
+const signed=n=>n>0?"+"+n:String(n);
+const pct=(v,places=1)=>(100*v).toFixed(places)+"%";
+const recipes=r=>r?r.split("").join(" + "):"A";
+const delta=r=>r[4]-r[5];
+const cmp=(key,field)=>report.comparisons.find(t=>t.arm===key&&t.metric===field);
+const buttons=$("scores").tBodies[0];
+$("headline").textContent="组合方案全对 "+arms.G.acc_con+" 张，原图基准全对 "+arms.A.acc_con+" 张";
+$("intro").textContent="组合使用 "+recipes(report.recipes.full)+"。相对原图新增全对 "+arms.G.gained+" 张，失去全对 "+arms.G.lost+" 张。首轮文字完整的表格共 "+arms.A.ocr_exact+" 张。";
+$("summary").textContent="分成五份轮流选方案时，全对 "+arms.held.acc_con+" 张（"+pct(arms.held.exact_rate)+"）。验证集已用于规则设计，仍需独立数据验证。";
+for(const [a,name] of Object.entries(labels)){
+  const r=arms[a], test=cmp(a,"acc_con");
+  $("method").add(new Option(a+"　"+name,a));
+  const row=buttons.insertRow();
+  const interval=test?test.ci95_pp.map(x=>signed(Number(x.toFixed(1)))).join(" 至 "):"—";
+  const flow=a==="A"?"—":'<span class="up">'+r.gained+'</span> / <span class="down">'+r.lost+'</span>';
+  row.dataset.key=a;
+  row.innerHTML='<td><button><b>'+a+'</b>'+name+'</button></td><td><strong>'+pct(r.exact_rate)+'</strong><meter min="0" max="1000" value="'+r.acc_con+'" aria-label="全对张数"></meter></td><td>'+flow+'</td><td class="'+mark(r.net)+'">'+(test?signed(r.net):"—")+'</td><td>'+interval+'</td><td>'+pct(r.ocr_exact/r.tables)+'</td><td>'+pct(r.hit_rate,3)+'</td>';
+  row.onclick=()=>select(a);
+}
+let page=0;
+function draw(){
+  const a=$("method").value, mode=$("filter").value,q=$("search").value.trim().toLowerCase(),order=$("order").value;
+  const rows=data[a].filter((r,i)=>{
+    const d=r[2]-data.A[i][2];
+    const ok={all:true,gain:d>0,loss:d<0,up:delta(r)>0,down:delta(r)<0,one:r[6]===1,raw:r[8]&&!r[2],recover:!r[8]&&r[2]};
+    return ok[mode]&&(!q||String(i+1)===q||r[1].toLowerCase().includes(q));
+  });
+  if(order!=="index") rows.sort((a,b)=>(delta(b)-delta(a))*(order==="best"?1:-1));
+  const pages=Math.max(1,Math.ceil(rows.length/20));
+  page=Math.max(0,Math.min(page,pages-1));
+  $("count").textContent=rows.length+" 张表格";
+  $("page").textContent=(page+1)+" / "+pages;
+  $("back").disabled=!page;$("next").disabled=page===pages-1;
+  const pair=(x,y)=>x===y?String(x):x+" → "+y;
+  const yes=v=>v?"是":"否";
+  $("cases").tBodies[0].innerHTML=rows.slice(page*20,page*20+20).map(r=>{
+    const b=data.A[r[0]-1];
+    return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="'+mark(r[2]-b[2])+'">'+pair(yes(b[2]),yes(r[2]))+'</td><td>'+(r[6]<0?"结构不同":pair(b[6],r[6]))+'</td><td>'+yes(r[8])+'</td><td>'+pair(b[3],r[3])+' / '+r[7]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+pair(b[10],r[10])+'</td></tr>';
+  }).join("")||'<tr><td colspan="9">没有符合条件的记录，请清空搜索或更换筛选条件。</td></tr>';
+}
+function select(a){
+  $("method").value=a;
+  for(const tr of buttons.rows)tr.classList.toggle("pick",tr.dataset.key===a);
+  for(const opt of $("filter").options)opt.disabled=a==="A"&&["gain","loss","up","down"].includes(opt.value);
+  if($("filter").selectedOptions[0]?.disabled)$("filter").value="all";
+  const r=arms[a],t=cmp(a,"acc_con");
+  $("detail").textContent="全对 "+r.acc_con+" 张，另有 "+r.one_cell_off+" 张只差一格。"+(t?"相对 A 组修对 "+r.fixed+" 格、改错 "+r.broken+" 格。":"")+(t?.p_holm!=null?"整表差异校正后 p = "+t.p_holm.toPrecision(3)+"。":"");
+  page=0;draw();
+}
+$("method").onchange=()=>select($("method").value);
+for(const k of ["filter","order","search"])$(k).oninput=()=>{page=0;draw()};
+$("back").onclick=()=>{page--;draw()};$("next").onclick=()=>{page++;draw()};
+select("G");
+</script>
+</html>
