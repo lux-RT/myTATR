@@ -144,7 +144,7 @@ def run_ablation(args):
     words = read_json(raw / "words-provenance.json")["files"]
     jobs = [(s, item["inputs_sha256"], words[s["id"]]) for s, item in zip(samples, selection, strict=True)]
     sources = ["cell_ablation", "benchmark", "cell_metrics", "character_fusion",
-               "character_marks", "layout_refinement", "paired_cells"]
+               "character_marks", "layout_refinement", "column_split", "paired_cells"]
     worker_hash = sha(ROOT / "ablation_ocr.py")
     config = {"input_config": sha(work / "inputs-config.json"), "selection": sha(work / "selection.json"),
               "worker_sha256": worker_hash, "sources": {k: sha(ROOT / "tatr_ocr" / (k+".py")) for k in sources},

@@ -85,7 +85,7 @@ def evaluate(sample, *, raw, out, tables, characters, layout, errors, word_hashe
             write_csv(folder / (name + ".csv"), table)
             (folder / (name + ".html")).write_text(html_document(name, table), encoding="utf-8")
         cells = current_cells(table["cells"]) if table else []
-        draw_cells(image, cells, tokens, folder / (name + "_overlay.png"), error=error)
+        draw_cells(image, table["cells"] if table else [], tokens, folder / (name + "_overlay.png"), error=error)
 
     if paired:
         original = read_json(raw / "predictions" / filename)["current"]

@@ -18,15 +18,8 @@ def venv_python(name):
 
 
 def draw_overlay(image, table, tokens, path):
-    from PIL import ImageDraw
-    canvas = image.copy()
-    draw = ImageDraw.Draw(canvas)
-    for cell in table["cells"]:
-        merged = len(cell["row_nums"]) * len(cell["column_nums"]) > 1
-        draw.rectangle(cell["bbox"], outline="#bb2588" if merged else "#176fba", width=2)
-    for token in tokens:
-        draw.rectangle(token["bbox"], outline="#16a070", width=1)
-    canvas.save(path)
+    from tatr_ocr.visualization import draw_cells
+    draw_cells(image, table["cells"], tokens, path)
 
 
 def build_parser():
@@ -142,8 +135,10 @@ def character_pass(args, results):
             write_json(args.out / "before-layout" / filename, dict(data, table=table))
             start = perf_counter()
             with Image.open(path) as raw:
-                table = refine_layout(table, data["tokens"], ImageOps.exif_transpose(raw))
+                image = ImageOps.exif_transpose(raw)
+                table = refine_layout(table, data["tokens"], image)
             data["seconds"]["layout_refinement"] = perf_counter()-start
+            draw_overlay(image, table, data["tokens"], args.out / f"{path.stem}_overlay.png")
             result["layout_refinement"] = table["layout_refinement"]
             layout_review.extend(changes(path, path.name, table, layout=True))
         data["table"] = table
@@ -232,7 +227,8 @@ def main():
         (first / f"{label}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         (first / f"{label}.html").write_text(html_document(path.stem, table), encoding="utf-8")
         write_csv(first / f"{label}.csv", table)
-        draw_overlay(image, table, record["tokens"], args.out / f"{path.stem}_overlay.png")
+        if not args.layout_refine:
+            draw_overlay(image, table, record["tokens"], args.out / f"{path.stem}_overlay.png")
         results.append({"image": path.name, "rows": table["rows"], "columns": table["columns"],
                         "cells": len(table["cells"]), "populated_cells": sum(bool(c["text"]) for c in table["cells"]),
                         "ocr_tokens": len(record["tokens"]), "assigned_tokens": table["assigned_tokens"],

@@ -6,15 +6,9 @@ import re
 import numpy as np
 
 from .cell_crop import crop_lines
+from .column_split import advance as _advance, same_line, verified_pair
 from .context_consistency import TableContext
 from .text_processing import cell_text
-
-
-def _advance(text):
-    # Approximate glyph advances only localize the search. A boundary always
-    # requires actual blank columns in the original image.
-    return sum(.5 if c in ".,:;il| " else .7 if c in "()[]rt"
-               else 1.35 if c in "±=×><≤≥w" else 1.5 if c in "WmM%" else 1. for c in text)
 
 
 def _gaps(gray, box, text):
@@ -153,6 +147,51 @@ def _splits(cells, tokens, context):
                     yield i, j, idx, proposal
 
 
+def _assigned_lines(cell, tokens):
+    fragments = {p["source_index"]: p for p in cell.get("token_fragments", ())}
+    return [fragments.get(k, tokens[k]) for k in cell["token_indices"]]
+
+
+def _line_splits(cells, tokens, context, gray, reserved):
+    """Resolve several different lines in one pair against the same frozen cells."""
+    by_col, rows = {}, {}
+    for i, cell in enumerate(cells):
+        if i in reserved or len(cell["column_nums"]) != 1:
+            continue
+        if any("bbox" not in p or "text" not in p for p in cell.get("token_fragments", ())):
+            continue
+        row = _assigned_lines(cell, tokens)
+        if row and cell_text(row, True) != cell["text"]:
+            continue  # Preserve edits already made by earlier stages.
+        rows[i] = row
+        by_col[tuple(cell["row_nums"]), cell["column_nums"][0]] = i
+    candidates = []
+    for (span, col), left in by_col.items():
+        right = by_col.get((span, col+1))
+        if right is None:
+            continue
+        seam = (cells[left]["bbox"][2] + cells[right]["bbox"][0])/2
+        for side, (src, dst) in enumerate(((left, right), (right, left))):
+            for k, token in zip(cells[src]["token_indices"], rows[src]):
+                if "source_index" in token:
+                    continue
+                box = token["bbox"]
+                if not box[0] < seam < box[2] or any(same_line(box, t["bbox"]) for t in rows[dst]):
+                    continue
+                parts = verified_pair(cells[left], cells[right], token, side, gray, context, dst,
+                                      (rows[left], rows[right]))
+                if parts:
+                    candidates.append((k, src, dst, parts[side], parts[1-side]))
+    # Each input belongs to just one pair. Two wide boxes on the same line
+    # cannot both lay claim to the same destination.
+    counts = Counter(k for k, *_ in candidates)
+    for k, src, dst, keep, part in candidates:
+        if counts[k] != 1 or any(j != k and target == dst and same_line(part["bbox"], piece["bbox"])
+                                 for j, _, target, _, piece in candidates):
+            continue
+        yield k, src, dst, keep, part
+
+
 def refine_layout(table, tokens, image, *, split=True, spacing=True):
     """One simultaneous, content-preserving pass on a frozen prediction."""
     result = deepcopy(table)
@@ -182,11 +221,24 @@ def refine_layout(table, tokens, image, *, split=True, spacing=True):
             result["cells"][index].setdefault("token_fragments", []).append(
                 {"source_index": token_id, "text": value, "bbox": box})
         splits.append(token_id)
+    gray = np.asarray(image.convert("L")) if split or spacing else None
+    if split:
+        reasons = {}
+        for k, src, dst, keep, part in _line_splits(cells, tokens, context, gray, uses):
+            splits.append(k)
+            reasons[src] = "split"
+            reasons.setdefault(dst, "recover")
+            result["cells"][dst]["token_indices"].append(k)
+            for index, piece in ((src, keep), (dst, part)):
+                result["cells"][index].setdefault("token_fragments", []).append(
+                    {"source_index": k, **piece})
+        for index, reason in reasons.items():
+            row = _assigned_lines(result["cells"][index], tokens)
+            update(index, cell_text(row, True), reason)
     if splits:
         result["split_token_indices"] = sorted(set(result.get("split_token_indices", [])) | set(splits))
     if spacing:
         style = _spaced(cells)
-        gray = np.asarray(image.convert("L"))
         for i, cell in enumerate(cells):
             if i in changed or cell.get("token_fragments"):
                 continue

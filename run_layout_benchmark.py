@@ -181,7 +181,8 @@ def main():
     samples = read_json(manifest)["samples"][:config["count"]]
     check_config(len({s["id"] for s in samples}), config["count"])
     sources = ("run_layout_benchmark.py", "tatr_ocr/layout_refinement.py", "tatr_ocr/text_processing.py",
-               "tatr_ocr/cell_crop.py", "tatr_ocr/context_consistency.py")
+               "tatr_ocr/cell_crop.py", "tatr_ocr/context_consistency.py",
+               "tatr_ocr/column_split.py", "tatr_ocr/candidate_fusion.py")
     write_json(out / "config.json", {"count": len(samples), "split": config["split"], "seed": config["seed"],
                "arms": list(ARMS), "manifest_sha256": sha(manifest),
                "baseline_config_sha256": sha(args.baseline / "config.json"),

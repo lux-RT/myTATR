@@ -26,7 +26,7 @@ def freeze(args):
         "validation", "benchmark", "cell_metrics", "enhanced_benchmark", "ocr_adapter",
         "fusion", "boundary", "assignment", "text_processing", "conflict", "cell_crop",
         "candidate_fusion", "context_consistency", "character_ctc", "character_fusion",
-        "character_marks", "multiscale", "layout_refinement"))
+        "character_marks", "multiscale", "layout_refinement", "column_split", "visualization"))
     return stage_config(args, "final", {
         "split": "test", "count": args.count, "seed": args.seed,
         "threads": args.threads, "workers": args.workers, "postprocess": args.postprocess,

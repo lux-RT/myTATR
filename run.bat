@@ -12,7 +12,9 @@ if not exist "%TATR_PYTHON%" (
     exit /b 1
 )
 pushd "%~dp0"
-"%TATR_PYTHON%" "%~dp0run_table_ocr.py" %*
+set "DEMO_OPTIONS="
+if "%~1"=="" set "DEMO_OPTIONS=--layout-refine"
+"%TATR_PYTHON%" "%~dp0run_table_ocr.py" %DEMO_OPTIONS% %*
 set "TATR_EXIT=%ERRORLEVEL%"
 popd
 exit /b %TATR_EXIT%

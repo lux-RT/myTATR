@@ -119,7 +119,7 @@ def evaluate_pair(job, *, out):
         if tables[i]:
             write_csv(dest / (name + ".csv"), tables[i])
             (dest / (name + ".html")).write_text(html_document(name, tables[i]), encoding="utf-8")
-        draw_cells(image, predictions[i], tokens, dest / (name + "_overlay.png"), error=error)
+        draw_cells(image, tables[i]["cells"] if tables[i] else [], tokens, dest / (name + "_overlay.png"), error=error)
     write_json(out / "records" / fn, row)
     return row
 
