@@ -11,12 +11,13 @@ from run_benchmark import ROOT, read_json, sha, write_json
 from specialist_fusion import resolve
 from specialist_glyphs import Reader
 from specialist_read import WEIGHTS
+from specialist_strokes import update
 from table_readout import check
 
-MODEL_FILES = ("fit.json", "terms.json", "glyph-reader.npz")
+MODEL_FILES = ("fit.json", "terms.json", "glyph-reader.npz", "style.json")
 SOURCES = ("specialist_read.py", "specialist_corpus.py", "specialist_glyphs.py", "specialist_extract.py",
            "specialist_terms.py", "specialist_fit.py", "specialist_fusion.py", "specialist_predict.py",
-           "run_specialist.py")
+           "specialist_style.py", "specialist_strokes.py", "run_specialist.py")
 BASE_FILES = ("structure", "enhanced", "assigned", "final")
 
 
@@ -32,6 +33,9 @@ def receipts(base, medium, out, model):
     check(fit["corpus"]["split"] == "train" and fit["corpus"]["ids_sha256"] == terms["corpus"],
           "Model provenance mismatch")
     check(fit["model_sha256"] == sha(model/"glyph-reader.npz"), "Model file changed")
+    style = read_json(model/"style.json")
+    check(style["corpus"] == terms["corpus"] and style["reader"] == sha(ROOT/"specialist_style.py"),
+          "Typesetting model changed")
     files = {k: base/(k+".json") for k in BASE_FILES}
     files["medium"] = medium/"medium.json"
     hashes = {k: read_json(p) for k, p in files.items()}
@@ -51,9 +55,10 @@ def receipts(base, medium, out, model):
 def initialize(model):
     import cv2
     cv2.setNumThreads(1)
-    global GLYPHS, TERMS
+    global GLYPHS, TERMS, STYLE
     GLYPHS = Reader(model/"glyph-reader.npz")
     TERMS = read_json(model/"terms.json")["terms"]
+    STYLE = read_json(model/"style.json")["entries"]
 
 
 def infer(task, *, base, medium, out):
@@ -73,6 +78,7 @@ def infer(task, *, base, medium, out):
         check(all(item["image_size"] == list(image.size) and item["image_sha256"] == sample["image_sha256"]
                   for item in (grid, small, other)), name)
         payload = resolve(image, grid["geometry"], small, other, GLYPHS, TERMS)
+        update(payload, image, grid["geometry"], GLYPHS, STYLE)
         payload.update(id=name, parents=sources, image_sha256=sample["image_sha256"])
         write_json(target, payload)
     return name, sha(target)
