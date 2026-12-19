@@ -13,3 +13,6 @@ docs/final-test/*.json -text -whitespace
 docs/benchmark-1000/*.json -text -whitespace
 docs/benchmark-1000/*.html -text -whitespace
 third_party/tatr/LICENSE -text
+specialist_model/*.json -text -whitespace
+specialist_model/*.npz binary
+docs/table-specialist/*.json -text -whitespace

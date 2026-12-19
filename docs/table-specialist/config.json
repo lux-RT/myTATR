@@ -1,0 +1,41 @@
+{
+  "weights": {
+    "det": "92078b7355007ccfffcd4c8cd441a3afd4538904d06881b29a155e1e679907c2",
+    "rec": "eef444829dbbe18d7fea59a3f6eb75647518d2b3a9568d27c92e42940204894b"
+  },
+  "provider": "DmlExecutionProvider",
+  "medium_config": "585e6f96158b2ed27ff1da51de53d79ef4329c5d60f9726b28636542aa9a7aad",
+  "model": {
+    "fit.json": "aa39e642cf516b28c09ad3d36ac59b30fb837e2237d568d9dde8cce9c9cb2878",
+    "terms.json": "dfd192f89c1d829c040ccc089e0bcdf834b002ddf6c13f842e8b61c4a43bae05",
+    "glyph-reader.npz": "659eb745094bfa25d2d324ec3e421e4d6e96b6fac391c3b690a98a94390c85ec"
+  },
+  "inputs": {
+    "structure": "0a0a8566eb0d706e57503ee5cdf5df32756ad9580ecce7fb8737c6b53bc12697",
+    "enhanced": "7b067e3d8492433fc87f8feef1f8dcdf38b9dcec7adbe597cf081dcb682ff4ae",
+    "assigned": "96935b7c97539a96a5685d3839ca2c160e5d69c870a037b1ed5cd25a21790ba0",
+    "final": "ad98a4056d4de92ca8d328d975e141dcc38d4eab2f64706cc3bbe18936fde5f1",
+    "medium": "18422cdfef6a39bdc5bb62fa1257090f8532502d1beb72b68421ba98a9a94a64"
+  },
+  "scripts": {
+    "specialist_read.py": "3c3b51ce5872de2d44b5e912d9daa0a1fe921d45802b974e6a6fe0e9b563163c",
+    "specialist_corpus.py": "d99c8ce2edd46b1c18485eac355f1fcbb00f8178b828df37c7e703746f513543",
+    "specialist_glyphs.py": "d04d833c23187944317955bd48f1aaea4b3e184976ed3713ad127874bfb21055",
+    "specialist_extract.py": "f45634158ce306cf8bfbb621b2d04e012a30bbfd990bce25acf8e805f6ef4f00",
+    "specialist_terms.py": "8d027710fe4ce86eb609c30d11733f9cf3b24e6ef2bf12571fef4f9acb2f7883",
+    "specialist_fit.py": "02c54a505e27f4cc663d7a90af3f74beb738ba3988d3f8cf9242ecb78f537704",
+    "specialist_fusion.py": "771b71ad7bba2deb1bf02e5a9c1075e588cd07978c22af9d51d3385e23600fb8",
+    "specialist_predict.py": "5a3519fe5dfb3fa5987f226aac60d2ffa65a3349d32437cdc74fdeb5b446b1b7",
+    "run_specialist.py": "0a4b5f0890b0d374e72b7b9417f2eda080bd68486cf9b4353a97860be4898c65",
+    "specialist_score.py": "878da9cba4401940f4658d42fe9934f5023c7286353866ff878526a2693300da"
+  },
+  "images": 1000,
+  "metrics": "32a80c03554ee2e3b91d941cc5d0d77bf3e50dd2cc6d677ef618a611517da50e",
+  "baseline": "0a0bb6b2150c9d89d17021d145223feba390a13f585b34c811b81d9b3dcf2d88",
+  "validation_manifest": "06b41079d1d6130ee2e606cfb5c9eec31ccc2acb1f3618de29d65b9b44454c56",
+  "results": {
+    "resolved": "682c6ad6c766262d35c4deff689fafd7f8d46e689b5a8a25f6a6ace9496a01b4",
+    "result": "4c88238c048c971c85a23d5cfd422a08cf64bba0404692d5ea4df9c174ae4e65",
+    "readout": "b25247648cc7ced7769afbfdf9b6d50e3bc274dd9e0ff59667546af4183d7a36"
+  }
+}

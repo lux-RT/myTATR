@@ -1,0 +1,97 @@
+{
+  "tables": 1000,
+  "ocr": {
+    "before": 232,
+    "after": 237,
+    "gained": 5,
+    "lost": 0
+  },
+  "table": {
+    "before": 197,
+    "after": 199,
+    "gained": 2,
+    "lost": 0
+  },
+  "paired": {
+    "seed": 20261219,
+    "iterations": 20000,
+    "ocr": {
+      "lo_pp": 0.1,
+      "hi_pp": 1.0,
+      "paired_exact_p": 0.0625
+    },
+    "table": {
+      "lo_pp": 0.0,
+      "hi_pp": 0.5,
+      "paired_exact_p": 0.5
+    },
+    "cells": {
+      "lo_pp": 0.35,
+      "hi_pp": 0.6529
+    }
+  },
+  "passage": {
+    "before": 237,
+    "after": 199,
+    "gained": 6,
+    "lost": 44
+  },
+  "actions": {
+    "trained_glyph": 114,
+    "isolated_mark": 237,
+    "printed_word": 89,
+    "medium_fill": 11,
+    "medium_agreement": 12,
+    "medium_glyph": 13,
+    "medium_confidence": 7
+  },
+  "ocr_kinds": {
+    "other": 602,
+    "exact": 237,
+    "symbols": 159,
+    "boundary": 2
+  },
+  "final_kinds": {
+    "other": 476,
+    "whitespace": 19,
+    "exact": 199,
+    "symbols": 120,
+    "spans": 114,
+    "shape": 72
+  },
+  "lost_after_ocr": {
+    "whitespace": 18,
+    "spans": 20,
+    "shape": 6
+  },
+  "changed_tables": 198,
+  "ocr_one_cell": 123,
+  "improved_tables": 111,
+  "worse_tables": 4,
+  "matched_cells": 51677,
+  "reference_cells": 62940,
+  "previous_matched": 51371,
+  "fixed": 311,
+  "broken": 5,
+  "raw_cells": 56571,
+  "ocr_exact_cells": 56935,
+  "ocr_fixed": 371,
+  "ocr_broken": 7,
+  "same_layout": 814,
+  "strict_table": 199,
+  "ocr_one_edit": 103,
+  "final_one_edit": 70,
+  "one_cell_off": 89,
+  "one_symbol_short": 10,
+  "changed": 483,
+  "changed_cells": 428,
+  "paired_boxes": 69823,
+  "glyph_count": 106781,
+  "symbol_missing": 4832,
+  "symbol_extra": 3178,
+  "symbol_count": 85488,
+  "ocr_pool": 316,
+  "no_candidate": 4465,
+  "content_pool": 201,
+  "body_pool": 411
+}
