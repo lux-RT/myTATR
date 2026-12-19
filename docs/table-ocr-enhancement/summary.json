@@ -1,0 +1,115 @@
+{
+  "tables": 1000,
+  "paired": {
+    "seed": 20261219,
+    "iterations": 20000,
+    "ocr": {
+      "lo_pp": 0.9,
+      "hi_pp": 3.3,
+      "paired_exact_p": 0.0007528971
+    },
+    "table": {
+      "lo_pp": -0.4,
+      "hi_pp": 0.8,
+      "paired_exact_p": 0.75390625
+    },
+    "cells": {
+      "lo_pp": -0.1057,
+      "hi_pp": 0.3905
+    }
+  },
+  "ocr": {
+    "before": 211,
+    "after": 232,
+    "gained": 29,
+    "lost": 8
+  },
+  "table": {
+    "before": 195,
+    "after": 197,
+    "gained": 6,
+    "lost": 4
+  },
+  "passage": {
+    "before": 232,
+    "after": 197,
+    "gained": 6,
+    "lost": 41
+  },
+  "ocr_kinds": {
+    "boundary": 2,
+    "exact": 232,
+    "other": 607,
+    "symbols": 159
+  },
+  "final_kinds": {
+    "exact": 197,
+    "other": 478,
+    "shape": 72,
+    "spans": 114,
+    "symbols": 120,
+    "whitespace": 19
+  },
+  "missed_after_ocr_pass": {
+    "shape": 6,
+    "spans": 17,
+    "whitespace": 18
+  },
+  "ocr_one_cell_off": 119,
+  "review_tables": 762,
+  "edits": {
+    "interval": 1616,
+    "column_cut": 106,
+    "minus_ink": 30,
+    "ctc_visual": 21,
+    "recovered_line": 16,
+    "decimal_ink": 14
+  },
+  "changed_tables": 247,
+  "category": {
+    "simple": {
+      "raw_exact": 112,
+      "ocr_exact": 118,
+      "previous_exact": 110,
+      "acc_con": 111,
+      "matched_cells": 18354,
+      "reference_cells": 21578
+    },
+    "complex": {
+      "raw_exact": 99,
+      "ocr_exact": 114,
+      "previous_exact": 85,
+      "acc_con": 86,
+      "matched_cells": 33017,
+      "reference_cells": 41362
+    }
+  },
+  "reference_cells": 62940,
+  "previous_matched": 51289,
+  "matched_cells": 51371,
+  "raw_cells": 55509,
+  "ocr_exact_cells": 56571,
+  "ocr_fixed": 1377,
+  "ocr_broken": 315,
+  "strict_table": 197,
+  "one_cell_off": 88,
+  "one_symbol_short": 11,
+  "ocr_one_edit": 99,
+  "final_one_edit": 69,
+  "raw_missing": 6036,
+  "raw_extra": 4121,
+  "symbol_count": 85488,
+  "symbol_missing": 5146,
+  "symbol_extra": 3249,
+  "unknown_alphabet": 34,
+  "replacement_char": 15,
+  "local_probes": 238,
+  "review": 4110,
+  "templates": 61067,
+  "changed": 1803,
+  "ocr_stream_exact": 235,
+  "symbol_exact": 352,
+  "ocr_covered": 352,
+  "same_layout": 814,
+  "reviewed_cells": 40983
+}

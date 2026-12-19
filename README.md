@@ -2,6 +2,16 @@
 
 使用 TATR 和 PP-OCRv6 small，从裁剪好的表格图片中提取行列、合并单元格和文字，导出 HTML、CSV、JSON 和识别框图。
 
+## 表格专用 OCR 增强
+
+本分支提供独立的图片识别入口。模型保持不变，首轮结合字符候选、同表字形、预测行列和未覆盖墨迹，再沿用原有匹配优化及组合 G。固定验证集 1,000 张表的**首轮完整率从 21.1% 提到 23.2%，未达到 100%**。最终整表全对率从 19.5% 到 19.7%，非空格匹配率从 81.489% 到 81.619%。最终两项变化仍不足以证明稳定提升。
+
+~~~powershell
+.\run_enhanced.bat --images .\sample_images\02_two-column_PMC1087493_table_3.jpg --out .\outputs\single
+~~~
+
+[千图结果和错例](docs/table-ocr-enhancement/README.md) · [运行与评分](docs/table-ocr-enhancement/method.md) · [离线报告](docs/table-ocr-enhancement/report.html) · [逐表结果](docs/table-ocr-enhancement/metrics.csv)
+
 ## 原图 OCR 复识与纠错消融实验
 
 在同一批 1,000 张验证表上固定首轮原图 OCR 和 TATR 结构。**组合组的整表全对率从 18.2% 提高到 19.5%**，新增全对 14 张，失去全对 1 张。单元格匹配率从 80.47% 提高到 81.49%。首轮文字完整率保持 21.1%。单项中区间横线修正带来的整表收益最大。实验规则单独运行，默认识别流程未改。

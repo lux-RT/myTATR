@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>表格 OCR 增强验证 · myTATR</title>
+<style>
+:root{--paper:#f7f6f1;--ink:#152e30;--muted:#51696b;--line:#cbd4ce;--good:#00685b;--pale:#dcece4;--bad:#a23d20;--amber:#e5a46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.62 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1160px,92%);margin:auto}
+header{background:var(--ink);color:white}
+header>div,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding:13px 0;font-size:13px;color:#d7e5df}
+header strong{color:#fff;letter-spacing:.08em}
+header svg{vertical-align:middle;margin-right:10px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.2vw,45px);line-height:1.27;letter-spacing:-.035em}
+h2{font-size:21px;letter-spacing:-.02em}h3{font-size:16px}
+p,.minor,small{color:var(--muted)}small,.minor{font-size:13px}
+.intro{padding:33px 0 23px;align-items:end}
+.intro p{margin-top:7px}
+#goal{background:#ffedda;color:#753111;padding:7px 13px;border-left:3px solid #be542c;font-size:14px;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:20px 0}
+.stat{padding:0 26px}.stat:first-child{padding-left:0}.stat:last-child{padding-right:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.num{font:600 clamp(36px,4vw,52px)/1.35 Georgia,serif;color:var(--good);letter-spacing:-.035em}
+.stat b{font-size:14px;font-weight:500;margin-left:10px;color:var(--muted)}
+.stat>p{font-size:13px}
+.track{height:6px;background:#d7dfd9;position:relative;margin:8px 0 13px}
+.track i{display:block;height:100%;background:var(--good)}
+.track span{position:absolute;height:12px;top:-3px;width:2px;background:#192f32}
+.up{color:var(--good)}.down{color:var(--bad)}
+.analysis{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:27px 0 24px}
+.analysis p{margin-top:10px;font-size:13px}
+button,select,input{font:inherit;color:inherit;border-radius:4px;background:#fff;border:1px solid #acbdb6;padding:7px 11px;max-width:100%}
+button,select{cursor:pointer}button:hover:not(:disabled){background:#e2efe9;border-color:var(--good)}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #167769;outline-offset:2px}
+.matrix{display:grid;grid-template-columns:108px 1fr 1fr;gap:5px;margin-top:12px;text-align:center;font-size:14px}
+.matrix span{align-self:center;color:var(--muted)}
+.matrix button{border:0;border-radius:3px;background:var(--pale);font-size:25px;font-weight:600;padding:8px}
+.matrix .keep{background:#00685b;color:#fff}
+.matrix .keep:hover:not(:disabled){background:#09534a}
+.matrix .miss{background:#efe4d8;color:#7a351d}
+.matrix .both{background:#e4e5de}
+#bars{margin-top:11px}
+.bar{width:100%;display:grid;grid-template-columns:136px 1fr 42px;gap:10px;align-items:center;text-align:left;background:transparent;border:0;font-size:14px;padding:4px 0}
+.bar div{background:#e4e6df;height:10px}.bar i{display:block;background:#527c79;height:100%}
+.bar:first-child i{background:#b96945}.bar b{text-align:right}
+details{border-block:1px solid var(--line);padding:10px 0;font-size:14px}
+details p{margin:7px 0}summary{cursor:pointer;font-weight:600}
+#browse{padding:25px 0 40px;scroll-margin-top:14px}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.controls>*{font-size:14px}#query{flex:1;min-width:155px}
+.scroller{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;white-space:nowrap}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}
+th{background:#e9ece5;font-size:13px;font-weight:600}tr:focus-within td,tr:hover td{background:#ebf1eb}
+td button{padding:0;background:none;border:none;color:var(--good);text-decoration:underline;text-underline-offset:3px}
+nav{margin-top:14px;font-size:14px}
+nav span{margin:0 11px}nav button{padding:5px 10px}
+dialog{border:none;border-radius:8px;background:var(--paper);color:var(--ink);padding:0;width:min(830px,94%);max-height:90vh}
+dialog::backdrop{background:#081c20a8}
+dialog .flex{position:sticky;top:0;padding:12px 22px;background:#e2ece4;z-index:2}
+#detail{padding:20px 22px;overflow-wrap:anywhere}
+#detail img{width:100%;max-height:45vh;object-fit:contain;margin:10px 0;background:white}
+#detail h3{margin:14px 0 5px}
+#detail a{color:var(--good);display:inline-block;margin-right:16px}
+#detail td{white-space:pre-wrap;word-break:break-word;vertical-align:top;min-width:82px}
+#detail table{table-layout:fixed}
+#detail td:first-child,#detail th:first-child{width:84px}
+.tag{font-size:12px;letter-spacing:.12em;font-weight:600;color:var(--good);margin-bottom:6px}
+@media(max-width:800px){
+ .analysis{grid-template-columns:1fr;gap:22px}.stat{padding:0 13px}.stat b{margin:0;display:block}
+}
+@media(max-width:620px){
+ header>div{font-size:12px;gap:3px}.intro{padding:22px 0 17px}.intro p{font-size:14px}
+ .metrics{display:block;padding:0}.stat{padding:12px 0}.stat+.stat{border-left:0;border-top:1px solid var(--line)}
+ .num{font-size:33px}.stat b{margin-left:12px;display:inline}
+ .matrix{grid-template-columns:87px 1fr 1fr}.matrix button{font-size:22px}.bar{grid-template-columns:121px 1fr 31px;font-size:13px}
+ .controls select{width:100%}.controls{gap:6px}#detail,dialog .flex{padding:12px}
+ dialog h2{font-size:15px}#detail table{table-layout:auto}#detail td{padding:7px;min-width:66px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div><strong><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="2" stroke="#d5e8df" fill="none"/><path d="M1 8h20M1 15h20M8 1v20M15 8v13" stroke="#d5e8df"/><rect x="9" y="9" width="5" height="5" fill="#ffc28f"/></svg>myTATR</strong><span>PubTables-1M　/　验证集 1,000 张　/　PP-OCRv6 Small</span></div></header>
+<main>
+<div class="flex intro"><div><div class="tag">单次验证　/　2026.12.19</div>
+<h1>表格文字识别与整表全对率</h1>
+<p>输入仅为表格图片。增强阶段使用图中笔画、字符候选和预测行列，随后沿用上次的匹配优化。</p>
+</div><div id="goal"></div></div>
+<section class="metrics" id="metrics" aria-label="验证结果"></section>
+<div class="analysis">
+<section><h2>首轮完整后，有多少张最终全对？</h2>
+<div id="matrix" class="matrix">
+<span></span><span>整表全对</span><span>整表未全对</span>
+<span>首轮完整</span><button class="keep" data-filter="both"></button><button class="miss" data-filter="lost"></button>
+<span>首轮有误</span><button data-filter="rescued"></button><button class="both" data-filter="neither"></button>
+</div><p id="transition"></p></section>
+<section><h2>最终出错的表格差在哪里？</h2><div id="bars"></div><p id="causes"></p></section>
+</div>
+<details><summary>查看评分口径与限制</summary>
+<p>首轮指增强后的文字框。评分时每个框最多归入一个标注格，覆盖须达自身面积的 20%，按阅读顺序比较，忽略空白，保留大小写、数字和每个符号。原模型直接输出另外统计。空格子多字同样会失分。</p>
+<p>整表全对要求展开后的内容网格完全一致，保留空白和换行。单元格匹配要求行列跨度及原文都一致，分母为所有非空标注格，合并格计一次。图中细线标记历史分数。最终指标与上次组合 G 比较。</p>
+<p>差错分类使用互斥顺序，优先判断行列数，再判断合并范围，然后区分纯空白、符号与其他文字差异。该分类描述可见差异，不能单独证明差错原因。识别阶段不读标注，未剔除待复核表。</p></details>
+<section id="browse">
+<div class="flex"><h2>逐表复核</h2><span class="minor" id="count" aria-live="polite"></span></div>
+<div class="controls">
+<select id="filter" aria-label="筛选结果">
+<option value="all">全部结果</option><option value="ocrwin">首轮新增完整</option><option value="ocrloss">首轮失去完整</option>
+<option value="ocrfail">首轮仍有差异</option><option value="ocrsym">首轮仅符号差异</option><option value="ocrsingle">首轮仅差一格</option>
+<option value="ocrchar">首轮仅差一个字符</option><option value="finalchar">最终仅差一个字符</option>
+<option value="both">首轮完整，整表全对</option><option value="lost">首轮完整，整表未全对</option>
+<option value="rescued">首轮有误，整表全对</option><option value="neither">首轮和整表均有误</option>
+<option value="win">比上次新增整表全对</option><option value="loss">比上次失去整表全对</option>
+<option value="single">最终只差一格</option><option value="one">最终仅少一个符号</option>
+<option value="shape">最终行列数不同</option><option value="spans">最终合并范围不同</option>
+<option value="whitespace">最终仅空白不同</option><option value="symbols">最终仅符号差异或伴空白</option>
+<option value="other">最终其他文字差异</option><option value="unknown">标注含字典外字符</option>
+<option value="review">有待复核候选</option></select>
+<input type="search" id="query" aria-label="查找论文或序号" placeholder="输入 PMC 编号或表格序号">
+<button id="reset">重置</button></div>
+<div class="scroller"><table><thead><tr><th>序号</th><th>表格编号 · 点击查看</th><th>首轮原始 → 增强</th><th>整表上次 → 本次</th><th>匹配格 / 非空格</th><th>最终差异</th></tr></thead><tbody id="rows"></tbody></table></div>
+<nav><div class="minor">每页 20 张 · 筛选仅影响明细</div><div><button id="back">上一页</button><span id="page"></span><button id="next">下一页</button></div></nav>
+</section>
+</main>
+<dialog id="modal"><div class="flex"><h2 id="title"></h2><button id="close">关闭</button></div><div id="detail"></div></dialog>
+<script id="dataset" type="application/json">{{DATA}}</script>
+<script>
+"use strict";
+const {rows,totals:t,examples}=JSON.parse(document.getElementById("dataset").textContent);
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("zh-CN");
+const pct=(a,n,d=1)=>(100*a/n).toFixed(d)+"%";
+const delta=(n,d=1)=>(n>0?"+":"")+n.toFixed(d);
+const escapeText=text=>String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const label={exact:"全对",shape:"行列数不同",spans:"合并范围不同",whitespace:"仅空白",symbols:"符号或伴空白",other:"其他文字差异"};
+const phase={exact:"完整",boundary:"串联相同，分格有误",symbols:"仅符号差异",other:"文字或位置差异"};
+const N=t.tables;
+el("goal").textContent=t.ocr.after===N?"首轮已达到 100%":"首轮距 100% 还差 "+(N-t.ocr.after)+" 张";
+function stat(name,before,after,n,origin,d){
+  const change=100*(after-before)/n;
+  return '<div class="stat"><h3>'+name+'</h3><span class="num">'+pct(after,n,d)+'</span><b>'+fmt(after)+' / '+fmt(n)+'</b>'+
+    '<div class="track"><i style="width:'+pct(after,n,4)+'"></i><span style="left:'+pct(before,n,4)+'"></span></div>'+
+    '<p>'+origin+' '+pct(before,n,d)+'　<strong class="'+(change>=0?'up':'down')+'">'+delta(change,d)+' 个百分点</strong></p></div>';
+}
+el("metrics").innerHTML=stat("增强后首轮完整率",t.ocr.before,t.ocr.after,N,"原始输出",1)+
+  stat("最终整表全对率",t.table.before,t.table.after,N,"上次组合",1)+stat("非空单元格匹配率",t.previous_matched,t.matched_cells,t.reference_cells,"上次组合",3);
+const filters={all:()=>true,ocrwin:r=>!r.raw_exact&&r.ocr_exact,ocrloss:r=>r.raw_exact&&!r.ocr_exact,ocrfail:r=>!r.ocr_exact,
+  ocrchar:r=>r.ocr_one_edit,finalchar:r=>r.final_one_edit,
+  ocrsym:r=>r.ocr_kind==="symbols",ocrsingle:r=>r.ocr_wrong===1,both:r=>r.ocr_exact&&r.acc_con,lost:r=>r.ocr_exact&&!r.acc_con,
+  rescued:r=>!r.ocr_exact&&r.acc_con,neither:r=>!r.ocr_exact&&!r.acc_con,win:r=>!r.previous_exact&&r.acc_con,loss:r=>r.previous_exact&&!r.acc_con,
+  single:r=>r.one_cell_off,one:r=>r.one_symbol_short,unknown:r=>r.unknown_alphabet,review:r=>r.review};
+const matches=(r,key)=>filters[key]?filters[key](r):r.result_kind===key;
+function inspect(key){
+  el("filter").value=key;el("query").value="";refresh();el("browse").scrollIntoView({block:"start"});
+}
+for(const b of document.querySelectorAll("[data-filter]")){
+  const k=b.dataset.filter;b.textContent=rows.filter(r=>matches(r,k)).length;
+  b.setAttribute("aria-label",el("filter").querySelector('[value="'+k+'"]').textContent+" "+b.textContent+" 张");
+  b.onclick=()=>inspect(k);
+}
+el("transition").textContent="首轮新增完整 "+t.ocr.gained+" 张，失去 "+t.ocr.lost+" 张。相比上次，整表新增全对 "+t.table.gained+" 张，失去 "+t.table.lost+" 张。点击数字查看样本。";
+const groups=Object.entries(t.final_kinds).filter(([key])=>key!=="exact").sort((a,b)=>b[1]-a[1]);
+for(const [k,n] of groups){
+  const b=document.createElement("button");b.className="bar";
+  b.innerHTML="<span>"+label[k]+'</span><div><i style="width:'+pct(n,N-t.table.after,3)+'"></i></div><b>'+n+"</b>";
+  b.onclick=()=>inspect(k);el("bars").append(b);
+}
+el("causes").textContent="在 "+(N-t.table.after)+" 张未全对的表中，"+t.one_cell_off+" 张布局一致、仅错一格，其中 "+t.one_symbol_short+" 张只少一个符号。";
+let selected=[],page=0;
+const status=(v)=>v?'<span class="up">通过</span>':'<span class="down">有误</span>';
+function draw(){
+  const pages=Math.max(1,Math.ceil(selected.length/20));
+  el("page").textContent=(page+1)+" / "+pages;
+  el("count").textContent="符合 "+fmt(selected.length)+" / "+fmt(N)+" 张";
+  el("next").disabled=page>=pages-1;el("back").disabled=page===0;
+  el("rows").innerHTML=selected.slice(20*page,20*page+20).map(r=>'<tr><td>'+r.index+'</td><td><button data-index="'+r.index+'">'+
+    escapeText(r.id)+'</button></td><td>'+status(r.raw_exact)+' → '+status(r.ocr_exact)+'</td><td>'+status(r.previous_exact)+' → '+status(r.acc_con)+
+    '</td><td>'+r.matched_cells+" / "+r.reference_cells+"</td><td>"+label[r.result_kind]+"</td></tr>").join("")||'<tr><td colspan="6">没有符合条件的表格</td></tr>';
+}
+function refresh(){
+  const q=el("query").value.trim().toLowerCase(), key=el("filter").value;
+  selected=rows.filter(r=>matches(r,key)&&(!q||r.id.toLowerCase().includes(q)||String(r.index)===q));page=0;draw();
+}
+el("filter").onchange=el("query").oninput=refresh;
+el("reset").onclick=()=>{el("query").value="";el("filter").value="all";refresh()};
+el("back").onclick=()=>{page--;draw()};el("next").onclick=()=>{page++;draw()};
+const reasons={interval:"区间横线",minus_ink:"负号字形",leading_ink:"行首符号",decimal_ink:"数字分隔符",ctc_visual:"字符候选重排",column_cut:"跨列拆分",recovered_line:"漏行补读"};
+function diffTable(title,records,last){
+  if(!records.length)return "";
+  const render=s=>s===""?"∅":escapeText(s).replaceAll(" ","·").replaceAll("\n","↵\n");
+  return "<h3>"+title+"</h3><div class='scroller'><table><thead><tr><th>行 / 列</th><th>标注</th>"+
+    (last?"<th>最终</th>":"<th>原始</th><th>增强</th>")+"</tr></thead><tbody>"+
+    records.map(([i,j,...items])=>"<tr><td>"+i+" / "+j+"</td>"+items.map(s=>"<td>"+render(s)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+}
+function openCase(r){
+  el("title").textContent=r.index+"　"+r.id;
+  const a=Object.entries(JSON.parse(r.actions)).map(([k,n])=>reasons[k]+" "+n+" 次").join("，");
+  let html="<p>首轮"+phase[r.ocr_kind]+"，共 "+r.ocr_wrong+" 格有差异。最终"+label[r.result_kind]+"，非空格匹配 "+r.matched_cells+" / "+r.reference_cells+"。</p>"+
+    "<p>该表提供 "+r.templates+" 个字形样本，补读探测 "+r.local_probes+" 处，待复核 "+r.review+" 处。</p>"+
+    "<p>"+(a||"首轮保留原始读法")+"。</p>";
+  if(r.unknown_alphabet)html+="<p class='down'>标注含模型字典之外的字符。</p>";
+  const x=examples[r.id];
+  if(x){
+    html+='<a href="'+escapeText(x.image)+'" target="_blank" rel="noopener"><img alt="原始表格" src="'+escapeText(x.image)+'"></a>'+
+      "<p class='minor'>行、列从 1 开始。每类显示前 3 格，∅ 表示空值，· 标记空格，↵ 标记换行。</p>"+
+      diffTable("首轮仍有差异",x.ocr,false)+diffTable("首轮已修对",x.fixed,false)+diffTable("最终差异",x.table,true);
+    html+="<h3>本机文件</h3>"+[["完整差异",x.audit],["增强记录",x.enhanced],["最终结果",x.final]].map(([name,path])=>
+      '<a target="_blank" rel="noopener" href="'+escapeText(path)+'">'+name+"</a>").join("");
+  }
+  el("detail").innerHTML=html;el("modal").showModal();el("modal").scrollTop=0;
+}
+el("rows").onclick=e=>{if(e.target.dataset.index)openCase(rows.find(r=>r.index===Number(e.target.dataset.index)))};
+el("close").onclick=()=>el("modal").close();
+refresh();
+</script>
+</body></html>
