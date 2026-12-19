@@ -7,6 +7,7 @@ import numpy as np
 
 from specialist_glyphs import CLASSES, DASH, features, separate
 from specialist_style import propose
+from specialist_quotes import review
 from tatr_ocr.table_enhancer import overlaps, provisional
 
 
@@ -65,7 +66,7 @@ def revise(text, scores):
     return "".join(chars)
 
 
-def update(payload, image, cells, reader, style):
+def update(payload, image, cells, reader, style, quotes, peaks):
     tokens = payload["tokens"]
     ctx, owners, hits = provisional(tokens, cells)
     changes = payload["changes"]
@@ -127,9 +128,13 @@ def update(payload, image, cells, reader, style):
         if owner is None or len(hits[i]) != 1:
             continue
         value = tokens[i]["text"]
+        suggested = propose(value, style)
+        if "'" in value:
+            box = tokens[i]["bbox"]
+            suggested = review(value, suggested, box, peaks.get(tuple(box), []), gray, quotes)
         for reason, new in (("stroke", revise(value, strokes.get(i, []))),
                             ("decimal", next(iter(decimal[i])) if len(decimal.get(i, ())) == 1 else value),
-                            ("typography", propose(value, style))):
+                            ("typography", suggested)):
             if new != value:
                 changes.append(dict(index=i, before=value, after=new, reason=reason))
                 tokens[i] = dict(tokens[i], text=new)

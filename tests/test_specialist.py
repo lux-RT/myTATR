@@ -4,11 +4,11 @@ from pathlib import Path
 
 import numpy as np
 
-from run_specialist import reconcile
 from specialist_fusion import _choose, _word_vote, correspond, match_boxes
 from specialist_glyphs import CLASSES, DIMS, Reader, separate
 from specialist_strokes import revise
 from specialist_style import propose
+from specialist_quotes import infer, load, review
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +22,35 @@ def grid(*values):
 
 
 class SpecialistTests(unittest.TestCase):
+    def test_quote_shapes_are_normalized(self):
+        model = load(ROOT/"specialist_model"/"quotes.json")
+        x = np.empty((4, 73), dtype=np.float32)
+        x.fill(.5)
+        p = infer(model, x)
+        self.assertEqual(p.shape, (4, 3))
+        np.testing.assert_allclose(p.sum(1), 1., rtol=1e-5)
+
+    def test_straight_quote_needs_ink(self):
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("Requires the OCR environment")
+        white = np.full((12, 32), 255, dtype=np.uint8)
+        self.assertEqual(review("a's", "a’s", [0, 0, 32, 12], [], white, None), "a's")
+
+    def test_dash_component_inside_number(self):
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("Requires the OCR environment")
+        from specialist_strokes import locate
+        buf = np.full((12, 22), 255, dtype=np.uint8)
+        buf[2:10, 2:6] = 0
+        buf[5:6, 8:13] = 0
+        buf[2:10, 16:20] = 0
+        self.assertEqual(locate(buf, [0, 0, 22, 12], "2-9", 8)[0][0], 1)
+        self.assertEqual(locate(buf, [0, 0, 22, 12], "2-9-7", 8), [])
+
     def test_sign_is_not_interval(self):
         values = np.eye(len(CLASSES))
         minus = values[CLASSES.index("−")]
@@ -85,6 +114,7 @@ class SpecialistTests(unittest.TestCase):
         self.assertEqual(separate(img, [0, 0, 18, 8], "11", 8), [])
 
     def test_preserve_rechecks_and_spacing(self):
+        from run_specialist import reconcile
         initial = grid("1-2", "teat", "", "3")
         previous = grid("1 - 2", "text", "", "4")
         update = grid("1–2", "test", "—", "3")
@@ -95,6 +125,7 @@ class SpecialistTests(unittest.TestCase):
         self.assertEqual(previous["cells"][0]["text"], "1 - 2")
 
     def test_abort_on_changed_spans(self):
+        from run_specialist import reconcile
         with self.assertRaises(ValueError):
             reconcile(grid("a", "b"), grid("a", "b"), grid("a b"))
 
