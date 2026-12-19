@@ -9,8 +9,7 @@
     "fit.json": "aa39e642cf516b28c09ad3d36ac59b30fb837e2237d568d9dde8cce9c9cb2878",
     "terms.json": "dfd192f89c1d829c040ccc089e0bcdf834b002ddf6c13f842e8b61c4a43bae05",
     "glyph-reader.npz": "659eb745094bfa25d2d324ec3e421e4d6e96b6fac391c3b690a98a94390c85ec",
-    "style.json": "c8df87589657cffae8c5e71261bce1c9fe15dc89887715971fb696f956188e17",
-    "quotes.json": "08ccbefaaa504d54d4f312fa25d4980ff52b1c18d3dcca70f46a1adcff679fe5"
+    "style.json": "c8df87589657cffae8c5e71261bce1c9fe15dc89887715971fb696f956188e17"
   },
   "inputs": {
     "structure": "0a0a8566eb0d706e57503ee5cdf5df32756ad9580ecce7fb8737c6b53bc12697",
@@ -27,20 +26,19 @@
     "specialist_terms.py": "8d027710fe4ce86eb609c30d11733f9cf3b24e6ef2bf12571fef4f9acb2f7883",
     "specialist_fit.py": "02c54a505e27f4cc663d7a90af3f74beb738ba3988d3f8cf9242ecb78f537704",
     "specialist_fusion.py": "771b71ad7bba2deb1bf02e5a9c1075e588cd07978c22af9d51d3385e23600fb8",
-    "specialist_predict.py": "9402fd92b894dc7aab3d967b2984ac51010c3982b1f3b387c70a9d28fa97df17",
+    "specialist_predict.py": "b8454e2e1fd1df8d2cb01ce2eea28cfeb92339f874077a6b599e7c9daff56d19",
     "specialist_style.py": "32ba0cbef431f6854a1ccf16e7f39bd3e31719033ac38537ac4394401ed0f56b",
-    "specialist_strokes.py": "044ce17409ff077b97e4bea7a5dbd88dfdb1e79fcfd475f69c5ce6b7b50180f6",
-    "specialist_quotes.py": "4c2125803f3e8d0406444e22054acde96b1e5548e6ee95070802e90ec91eabc7",
+    "specialist_strokes.py": "e3d05f43761b4165fee011c7f2d0be5daf60c418d6279cab8453801aa192a86f",
     "run_specialist.py": "0a4b5f0890b0d374e72b7b9417f2eda080bd68486cf9b4353a97860be4898c65",
     "specialist_score.py": "878da9cba4401940f4658d42fe9934f5023c7286353866ff878526a2693300da"
   },
   "images": 1000,
-  "metrics": "5213b090539a14d6bd0329da67f6e1af4f1bc9a9b2da2e74b6d81695b44e5955",
+  "metrics": "4a7a7942de2b523f4f281df5c05483013fb983e6dd364a6b9e872b050bb4bb38",
   "baseline": "0a0bb6b2150c9d89d17021d145223feba390a13f585b34c811b81d9b3dcf2d88",
   "validation_manifest": "06b41079d1d6130ee2e606cfb5c9eec31ccc2acb1f3618de29d65b9b44454c56",
   "results": {
-    "resolved": "ff19abbdaa76ea6aeaa8fc8d28ca8c8b10e11703b3a756b1312ee1d5775e0fa4",
-    "result": "0a1de27f6d8f6a743362555f10d05c5fda3ba3f4db16a9243508e96adfd0d783",
+    "resolved": "34c879826275f2967463d51cd2354b0fdbd9e73d5e0a4ea789d02d9167a330fd",
+    "result": "680d629816d0960af91d115f38eff011c706d5e885050b657c63ed1899286c15",
     "readout": "b25247648cc7ced7769afbfdf9b6d50e3bc274dd9e0ff59667546af4183d7a36"
   }
 }

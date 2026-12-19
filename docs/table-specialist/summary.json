@@ -2,43 +2,43 @@
   "tables": 1000,
   "ocr": {
     "before": 232,
-    "after": 241,
-    "gained": 12,
-    "lost": 3
+    "after": 242,
+    "gained": 14,
+    "lost": 4
   },
   "table": {
     "before": 197,
-    "after": 201,
-    "gained": 6,
-    "lost": 2
+    "after": 202,
+    "gained": 8,
+    "lost": 3
   },
   "paired": {
     "seed": 20261219,
     "iterations": 20000,
     "ocr": {
       "lo_pp": 0.2,
-      "hi_pp": 1.7,
-      "paired_exact_p": 0.03515625
+      "hi_pp": 1.9,
+      "paired_exact_p": 0.0308837891
     },
     "table": {
       "lo_pp": -0.1,
-      "hi_pp": 1.0,
-      "paired_exact_p": 0.2890625
+      "hi_pp": 1.2,
+      "paired_exact_p": 0.2265625
     },
     "cells": {
-      "lo_pp": 0.727,
-      "hi_pp": 1.1587
+      "lo_pp": 0.7404,
+      "hi_pp": 1.1761
     }
   },
   "passage": {
-    "before": 241,
-    "after": 201,
+    "before": 242,
+    "after": 202,
     "gained": 6,
     "lost": 46
   },
   "actions": {
     "stroke": 155,
-    "typography": 132,
+    "typography": 168,
     "trained_glyph": 114,
     "isolated_mark": 237,
     "short_mark": 165,
@@ -51,15 +51,15 @@
   },
   "ocr_kinds": {
     "other": 595,
-    "exact": 241,
-    "symbols": 162,
+    "exact": 242,
+    "symbols": 161,
     "boundary": 2
   },
   "final_kinds": {
     "other": 471,
     "whitespace": 20,
-    "exact": 201,
-    "symbols": 122,
+    "exact": 202,
+    "symbols": 121,
     "spans": 114,
     "shape": 72
   },
@@ -68,34 +68,34 @@
     "spans": 21,
     "shape": 6
   },
-  "changed_tables": 320,
-  "ocr_one_cell": 131,
-  "improved_tables": 174,
-  "worse_tables": 9,
-  "matched_cells": 51957,
+  "changed_tables": 324,
+  "ocr_one_cell": 128,
+  "improved_tables": 177,
+  "worse_tables": 10,
+  "matched_cells": 51967,
   "reference_cells": 62940,
   "previous_matched": 51371,
-  "fixed": 601,
-  "broken": 15,
+  "fixed": 614,
+  "broken": 18,
   "raw_cells": 56571,
-  "ocr_exact_cells": 57257,
-  "ocr_fixed": 703,
-  "ocr_broken": 17,
+  "ocr_exact_cells": 57264,
+  "ocr_fixed": 713,
+  "ocr_broken": 20,
   "same_layout": 814,
-  "strict_table": 201,
-  "ocr_one_edit": 109,
-  "final_one_edit": 72,
-  "one_cell_off": 93,
+  "strict_table": 202,
+  "ocr_one_edit": 106,
+  "final_one_edit": 70,
+  "one_cell_off": 91,
   "one_symbol_short": 11,
-  "changed": 939,
-  "changed_cells": 873,
+  "changed": 975,
+  "changed_cells": 906,
   "paired_boxes": 69823,
   "glyph_count": 108364,
-  "symbol_missing": 4501,
-  "symbol_extra": 3012,
+  "symbol_missing": 4483,
+  "symbol_extra": 2994,
   "symbol_count": 85488,
-  "ocr_pool": 327,
-  "no_candidate": 4233,
-  "content_pool": 205,
+  "ocr_pool": 328,
+  "no_candidate": 4223,
+  "content_pool": 207,
   "body_pool": 418
 }
