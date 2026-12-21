@@ -2,6 +2,10 @@
 
 使用 TATR 和 PP-OCRv6，从裁剪好的表格图片中提取行列、合并单元格和文字，导出 HTML、CSV、JSON 和识别框图。
 
+![表格识别流程图。TATR 定位行列和合并单元格，PP-OCRv6 识别文字，系统将文字匹配到单元格，复核后导出结果。](docs/table-specialist/table-recognition-flow.png)
+
+[下载可编辑的整体结构图（PPTX）](docs/table-specialist/table-recognition-flow.pptx?raw=true)
+
 ## 双模型识别与字形校正
 
 本分支新增 `run_specialist.py`。PP-OCRv6 Small 与 Medium 分别读取原图，训练集字形分类器检查符号，再沿用原有的文字框匹配和局部复识。推理只用图片。固定 1,000 张验证表的**整表全对率为 20.2%，未达到 70%**。首轮文字完整率为 24.2%，非空单元格匹配率为 82.566%。相对上版，新增全对 8 张，失去 3 张。5,000 张独立测试只评估过早期匹配版。
