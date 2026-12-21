@@ -8,7 +8,15 @@
 
 ## 双模型识别与字形校正
 
-本分支新增 `run_specialist.py`。PP-OCRv6 Small 与 Medium 分别读取原图，训练集字形分类器检查符号，再沿用原有的文字框匹配和局部复识。推理只用图片。固定 1,000 张验证表的**整表全对率为 20.2%，未达到 70%**。首轮文字完整率为 24.2%，非空单元格匹配率为 82.566%。相对上版，新增全对 8 张，失去 3 张。5,000 张独立测试只评估过早期匹配版。
+在项目根目录打开 PowerShell，完成[首次安装](#首次安装)后，执行这一条命令就能用双模型识别示例 09。
+
+~~~powershell
+.\run_specialist.bat --images ".\sample_images\09_paragraph_PMC1315350_table_0.jpg"
+~~~
+
+把引号内的路径改成自己的表格图片即可。运行结束后，打开终端最后打印的 `tables` 目录查看 HTML、CSV 和标框图。[批量识别和输出位置](#运行)
+
+PP-OCRv6 Small 与 Medium 分别读取原图，训练集字形分类器检查符号，再沿用原有的文字框匹配和局部复识。推理只用图片。固定 1,000 张验证表的**整表全对率为 20.2%，未达到 70%**。首轮文字完整率为 24.2%，非空单元格匹配率为 82.566%。相对上版，新增全对 8 张，失去 3 张。5,000 张独立测试只评估过早期匹配版。
 
 [结果、错误分析与适用范围](docs/table-specialist/README.md) · [单图使用、训练和复核](docs/table-specialist/method.md) · [逐表明细](docs/table-specialist/metrics.csv)
 
@@ -78,16 +86,37 @@
 
 ## 运行
 
-在项目根目录打开 PowerShell。单图命令中的路径可以换成自己的图片。
+### 双模型识别
+
+在项目根目录打开 PowerShell，按输入方式选择一条命令。只需提供裁好的表格图片。
 
 | 目的 | 命令 |
 |---|---|
-| 用改进版识别自带的 10 张图 | `.\run.bat` |
-| 单独识别示例 09 | `.\run.bat --layout-refine --threads 2 --images ".\sample_images\09_paragraph_PMC1315350_table_0.jpg"` |
+| 识别自带的 10 张示例图 | `.\run_specialist.bat` |
+| 单独识别示例 09 | `.\run_specialist.bat --images ".\sample_images\09_paragraph_PMC1315350_table_0.jpg"` |
+| 一次识别多张图片 | `.\run_specialist.bat --images "D:\表格\表 1.jpg" "D:\表格\表 2.png"` |
+| 读取文件夹并指定输出目录 | `.\run_specialist.bat --image-dir "D:\表格" --out ".\outputs\my-tables"` |
+
+脚本先运行 `run_enhanced_table.py` 完成结构识别、Small 识别和局部复核，再运行 `run_specialist.py` 完成 Medium 识别、字形校正和最终匹配。两步自动衔接，无需手动指定中间目录，也无需加 `--layout-refine`。
+
+默认每次新建 `outputs/specialist-时间戳/`。指定 `--out` 时，换一批图片请换一个输出目录。
+
+- **最终结果**在 `tables/`（HTML、CSV、PNG）和 `result/`（单元格 JSON）。
+- `base/` 保存第一步结果，`resolved/` 保存融合后的文字框。识别过程无需标注，也不计算准确率。
+
+用 `.\run_specialist.bat --help` 查看参数。自定义 Python 环境、模型路径和 DirectML 设置见[双模型运行说明](docs/table-specialist/method.md#一张图片)。
+
+### 早期单模型入口和历史评测
+
+| 目的 | 命令 |
+|---|---|
+| Small 增强版识别 10 张示例图 | `.\run_enhanced.bat` |
+| 版面修正版识别 10 张示例图 | `.\run.bat` |
+| 版面修正版单独识别示例 09 | `.\run.bat --layout-refine --threads 2 --images ".\sample_images\09_paragraph_PMC1315350_table_0.jpg"` |
 | 复用历史千图缓存做九项消融 | `.\run_benchmark.bat cell-ablate` |
-| 用当前版评测原测试集 1,000 张 | `.\run_benchmark.bat --layout-refine --threads 2` |
+| 用版面修正版评测原测试集 1,000 张 | `.\run_benchmark.bat --layout-refine --threads 2` |
 | 复现独立验证集 1,000 张 | `.\run_benchmark.bat validation --threads 2 --workers 3` |
-| 原版与最新版配对测试 5,000 张 | `.\run_benchmark.bat final-test` |
+| 原版与早期匹配版配对测试 5,000 张 | `.\run_benchmark.bat final-test` |
 | 对比官方基线与原版 OCR | `.\run_benchmark.bat` |
 
 不带参数的 `run.bat` 默认启用完整版面修正。传入图片或线程数时请带上 `--layout-refine`。在 `outputs/` 的本次运行目录查看最终 `*_overlay.png` 和同名 HTML，批量评测可打开 `测试结果.html`。本地缓存不随仓库分发，消融实验可[首次生成缓存](docs/cell-ablation/README.md#运行)。
@@ -99,7 +128,8 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 & '.\.venv-tatr\Scripts\python.exe' prepare_model.py
-.\run.bat
 ```
+
+双模型需要 PP-OCRv6 Small 和 Medium 各自的检测、识别权重。按[权重下载表](docs/table-specialist/method.md#一张图片)将缺少的文件放到 `models/ocr-v6/`，然后运行 `.\run_specialist.bat`。字形校正模型已随仓库提供，默认使用 CPU。
 
 仓库自带 10 张示例图。千图评测需另行[准备 PubTables-1M 数据](docs/千图测试运行说明.md)。[第三方许可](third_party/README.md) · [样本许可](sample_images/DATA_LICENSE.txt)

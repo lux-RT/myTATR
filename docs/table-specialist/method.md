@@ -4,25 +4,58 @@
 
 ## 一张图片
 
-按[项目安装说明](../../README.md#首次安装)准备两个 Python 环境、TATR 及 PP-OCRv6 Small 的权重。将下面两个 PP-OCRv6 Medium 文件放入项目的 `models/ocr-v6`，程序核对 SHA-256。
+按[项目安装说明](../../README.md#首次安装)准备两个 Python 环境和 TATR 结构模型。将以下四个 ONNX 文件直接放入项目的 `models/ocr-v6/`。已有的权重可复用，程序运行时会核对 SHA-256。
 
 | 文件 | SHA-256 |
 |---|---|
-| [检测模型](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_medium.onnx) | 92078b7355007ccfffcd4c8cd441a3afd4538904d06881b29a155e1e679907c2 |
-| [识别模型](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_medium.onnx) | eef444829dbbe18d7fea59a3f6eb75647518d2b3a9568d27c92e42940204894b |
+| [PP-OCRv6_det_small.onnx](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx) | 090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f |
+| [PP-OCRv6_rec_small.onnx](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx) | 6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884 |
+| [PP-OCRv6_det_medium.onnx](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_medium.onnx) | 92078b7355007ccfffcd4c8cd441a3afd4538904d06881b29a155e1e679907c2 |
+| [PP-OCRv6_rec_medium.onnx](https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_medium.onnx) | eef444829dbbe18d7fea59a3f6eb75647518d2b3a9568d27c92e42940204894b |
 
-在项目根目录用 PowerShell 执行以下命令。第一次运行应选用空输出目录。
+在项目根目录打开 PowerShell，运行下面的命令即可完成两步识别。
+
+~~~powershell
+.\run_specialist.bat --images ".\sample_images\09_paragraph_PMC1315350_table_0.jpg"
+~~~
+
+省略输入参数会处理全部 10 张示例图。`--images` 可跟多个文件，`--image-dir` 则读取文件夹内的图片。默认输出到新建的 `outputs/specialist-时间戳/`，也可以用 `--out` 指定目录。新任务使用空目录，所有输入图片的文件名去掉扩展名后应互不相同。
+
+| 子目录 | 内容 |
+|---|---|
+| `tables/` | 最终 HTML、CSV、PNG。HTML 保留合并关系，CSV 将合并格内容写入左上角，PNG 在原图上标框 |
+| `result/` | 最终单元格及改写记录 |
+| `resolved/` | 双模型融合后的文字框及字形校正记录 |
+| `base/` | 第一步结构预测、Small 识别及局部复核结果 |
+
+默认使用 CPU、1 个进程和 2 个线程。可用 `--workers` 调整进程数，`--threads` 调整 TATR 和 Small 的线程数。验证时 Medium 使用独立目录安装的 onnxruntime-directml 1.24.4，在 Windows 下用 `--directml-dir` 传入该目录。此时 Medium 固定为单进程、单线程。
+
+标准安装可直接运行。环境在其他位置时可用 `--tatr-python`、`--ocr-python`、`--model-dir` 指定两个解释器和 TATR 权重目录。若要保存本机路径，可在仓库根目录创建 `run_specialist.local.json`，只填写需要覆盖的路径。相对路径以仓库根目录为准，命令行参数优先。Git 会忽略该文件。
+
+~~~json
+{
+  "tatr_python": "D:/envs/tatr/Scripts/python.exe",
+  "ocr_python": "D:/envs/ocr/Scripts/python.exe",
+  "model_dir": "D:/models/table-transformer-structure-recognition"
+}
+~~~
+
+可选键 `directml_dir` 指向安装 onnxruntime-directml 的目录。启动器优先使用环境变量 `TATR_PYTHON`，其次查找项目的 `.venv-tatr` 和相邻 PubTables-1M 项目的 `.venv-download`，最后尝试系统的 `python` 加载本机配置。
+
+## 分步运行
+
+如需单独复用第一步结果，可直接运行两个 Python 入口。下例与上方的批处理命令是两种运行方式，任选其一。
 
 ~~~powershell
 $tatr = ".\.venv-tatr\Scripts\python.exe"
 $ocr = ".\.venv-ocr-v6\Scripts\python.exe"
 $base = ".\outputs\small-demo"
 $out = ".\outputs\specialist-demo"
-& $tatr -B -X utf8 run_enhanced_table.py --images .\sample_images\02_two-column_PMC1087493_table_3.jpg --out $base --ocr-python $ocr
+& $tatr -B -X utf8 run_enhanced_table.py --images .\sample_images\09_paragraph_PMC1315350_table_0.jpg --out $base --ocr-python $ocr --workers 1 --threads 2
 & $tatr -B -X utf8 run_specialist.py --base $base --out $out --ocr-python $ocr --workers 1
 ~~~
 
-批量输入时用 --image-dir 替代 --images。识别结果、改写日志、导出文件分别位于输出目录的 resolved、result 和 tables 子目录。HTML 保留合并关系，CSV 写入左上角，PNG 标注原图上的框。可用 --no-export 跳过最后三种导出。CPU 为默认后端。此次验证的 Medium 模型使用独立目录中安装的 onnxruntime-directml 1.24.4，在 Windows 下给 run_specialist.py 增加 --directml-dir 并指定该目录，单进程运行两个模型头。实际速度与硬件及后端有关。
+上述分步命令把第一步结果放在 `$base`，第二步结果放在 `$out`。直接运行 `run_specialist.py` 时，可加 `--no-export` 跳过 HTML、CSV 和 PNG 导出。
 
 ## 怎样判定是否改写
 
